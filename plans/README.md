@@ -1,13 +1,123 @@
-# Animation plans — project card grid
+# Animation plans
+
+This file covers two independent audits against two different files. They do not
+share files, tokens, or dependencies — treat the two sections below as separate
+batches.
+
+## Batch 2 — hero section, homepage (`index.html`)
+
+Produced by `/improve-animations` against the hero entrance choreography (two
+postcard tosses, staggered content reveal, ambient sticker float, photo-crossfade
+carousel). Audit commit: **87dafd7**, against the draft `index-restructured.html`
+at the time — that draft was promoted to the live `index.html` on 2026-12-05;
+line numbers below predate the promotion but the file is otherwise unchanged.
+
+### Plans
+
+| # | Title | Severity | Category | Status |
+| --- | --- | --- | --- | --- |
+| [005](005-skip-hero-intro-on-repeat-visits.md) | Skip the full hero entrance choreography on repeat visits | HIGH | Purpose & frequency | DONE |
+| [006](006-gate-hero-hover-to-fine-pointers.md) | Gate the hero's hover rules behind a fine-pointer media query | MEDIUM | Accessibility | DONE |
+| [007](007-badge-physicality-match-stickers.md) | Give the "open to work" badge the same physicality as its sibling stickers | MEDIUM | Physicality & origin / Cohesion | DONE |
+
+### Recommended execution order
+
+**005 → 006 → 007.** None of the three strictly require a specific order —
+each touches a different, non-overlapping set of selectors — but this order
+front-loads the highest-leverage fix first and defers 007 last since its
+"conditional step 3" only has something to do once 005 has landed.
+
+**005 applied 2026-11-20** (working tree at commit 87dafd7). Executed by a
+dispatched agent directly against the working tree — isolated-worktree
+creation failed twice in this environment (`fatal: mmap failed: Operation
+timed out`, likely the repo living on an iCloud-synced path) and was
+abandoned in favor of a direct, carefully-reviewed edit. Verified in
+headless Chromium (Playwright): a fresh session (empty `sessionStorage`)
+plays the full ~2.9s toss-and-reveal choreography unchanged; reloading in
+the same tab applies `hero-skip-intro` and the hero renders fully resolved
+on first paint (`.hero-text-title` opacity `1` immediately, vs. `0` on the
+fresh load at the same early timestamp); ambient motion (`heroFloat` on the
+badge, `photoCrossfade` on the photo well) keeps running on the skipped
+load; zero console/page errors; `grep -c hero-skip-intro` → `10`,
+`grep -c heroIntroPlayed` → `2`, both matching the plan exactly; zero
+horizontal overflow at 320–1440px.
+
+**006 applied 2026-11-20**, same working-tree approach (worktree isolation
+unavailable in this environment, same mmap failure as 005). Verified with
+Playwright, including a touch-emulated context (`devices['iPhone 13']`,
+which sets `hover: none`/`pointer: coarse`): on desktop/mouse, hovering the
+hero card still deepens its shadow (`2px 2px` → `3px 3px`) and hovering the
+photo well still pauses the crossfade (`running` → `paused`), both
+unchanged from before the plan. On the touch-emulated device, tapping the
+hero card leaves the shadow at `2px 2px` (no bump) and tapping the photo
+well leaves the crossfade `running` (no pause) — the exact bug this plan
+fixes. Zero console errors, zero horizontal overflow 320–1440px, impeccable
+clean.
+
+**007 applied 2026-11-20**, same working-tree approach. Both the main
+`.hero-sticker-badge` rule and the `html.hero-skip-intro .hero-sticker-badge`
+rule added by plan 005 were updated (the conditional step 3 did have
+something to do, confirming 005 landed first as expected). Verified in
+headless Chromium: mid-pop the badge measures `opacity 0.93`,
+`transform: matrix(0.979, 0, 0, 0.979, 0, 0)` (genuine scale-up in progress,
+not a flat fade); settled, `transform: matrix(1, 0, 0, 1, 0, -0.84)` — scale
+`1`, zero rotation/shear terms, confirming the badge stays upright through
+the pop and into its float loop exactly as the plan required (no
+`--rest-rotate` was added). `getComputedStyle(...).animationName` reports
+`heroStickerPop, heroFloat`. Zero console errors, zero horizontal overflow
+320–1440px, impeccable clean.
+
+### Dependencies
+
+- **007 has one conditional dependency on 005.** If 005 lands first, 007's
+  step 3 requires updating a second copy of the badge's `animation` rule
+  (the one 005 added inside `html.hero-skip-intro`) to match. If 007 is run
+  *before* 005, there is nothing to update yet, and 005 will naturally copy
+  whatever keyframe name is on the badge's main rule at the time it's
+  applied — so running 007 first also works, it just means 005's generated
+  skip-intro rule will already say `heroStickerPop` instead of needing a
+  follow-up edit. Either order is safe; 005 → 007 just means one extra
+  one-line edit inside plan 007 itself.
+- **005 and 006 are fully independent** of each other and of 007.
+
+### Known findings with no plan yet
+
+From the same audit, not selected for planning (see the conversation that
+produced these plans for full detail):
+
+- **`heroStickerPop` starts at `scale(.7)`** (`index-restructured.html:313-315`),
+  below AUDIT.md's recommended 0.9–0.97 entrance-scale band. LOW, feel-dependent —
+  flagged for a feel-check before touching, not blindly changed.
+- **`heroTossBack`/`heroTossFront` apply one easing curve uniformly across all
+  four keyframe stops** of a bounce/overshoot (`index-restructured.html:285-296`).
+  Can read as slightly mechanical rather than one fluid toss. LOW, uncertain,
+  needs eyes on it in slow motion before deciding on a fix.
+- **This file's `--ease-out` token** (`cubic-bezier(.2,.8,.2,1)`,
+  `index-restructured.html:47`) differs from the live site's house curve
+  (`cubic-bezier(0.22,1,0.36,1)`, see Batch 1 below). Cross-file drift, but a
+  whole-document token question rather than a hero-scoped fix.
+- **Missed opportunities** (additive, not corrective): the nav chrome above
+  the hero has no entrance treatment at all while the hero runs a
+  multi-second sequence beneath it; the postcard "landing" moments have no
+  complementary weight/impact cue (e.g. a box-shadow pulse at touchdown);
+  there's no visible hint that hovering the photo well pauses its crossfade.
+
+---
+
+## Batch 1 — project card grid
 
 Produced by `/improve-animations` against the hover and page-transition motion on the
 project card grid. Audit commit: **855562c**.
 
 All four plans touch the **same two files** — `index.html` and `work.html` — which
-carry byte-identical card CSS because `work.html` was ported from `index.html`. Every
-plan must be applied to both files or the two pages will drift.
+carried byte-identical card CSS because `work.html` was ported from `index.html`.
+**Note (2026-12-05):** `index.html` was since replaced by the Moodboard v3 homepage
+rebuild (formerly `index-restructured.html`, see Batch 2) and no longer has this
+card grid at all — these four plans and the notes below now describe `work.html`
+only. `work.html` has not been migrated to Moodboard v3 and still carries the
+original 3a card system these plans were applied to.
 
-## Plans
+### Plans
 
 | # | Title | Severity | Category | Status |
 | --- | --- | --- | --- | --- |
@@ -16,7 +126,7 @@ plan must be applied to both files or the two pages will drift.
 | [003](003-gate-hover-to-fine-pointers.md) | Gate the card hover state behind a fine-pointer media query | MEDIUM-HIGH | Accessibility | DONE |
 | [004](004-bloom-rotate-not-transform.md) | Stop the bloom spin from clobbering its own scale-in | MEDIUM | Interruptibility | DONE |
 
-## Recommended execution order
+### Recommended execution order
 
 **001 → 002 → 003 → 004.** All four were applied in this order on 2026-08-31
 (commit 855562c working tree) and verified in Chrome 151. Measured results:
@@ -26,7 +136,7 @@ escaping; the bloom motif now reports `CSSTransition/transform` alongside its
 `CSSAnimation`, with `transform: matrix(0.92,…)` at hover start and `rotate: 73.6deg`
 once spinning.
 
-## Dependencies
+### Dependencies
 
 - **002 depends on 001.** Plan 001 restructures the hover transitions so the base rule
   owns the exit and a new `:hover` block owns the entrance. Plan 002 edits only that
@@ -41,7 +151,7 @@ once spinning.
 - **001, 002 and 004 all touch rules near `index.html:384-408`.** Apply them one at a
   time and re-read the file between plans rather than batching the edits.
 
-## Follow-up closed after execution
+### Follow-up closed after execution
 
 Plans 003 and 004 each scoped the bloom-spin rule out (003 deferred it to 004; 004
 changed only the animated property), which left `.project-card:hover .card-motif--bloom`
@@ -51,7 +161,7 @@ same way as the other six: `:focus-visible` stays under
 `@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)`.
 Verified: seven gated hover rules, `ungatedVisualHover: []`.
 
-## What these plans deliberately do not change
+### What these plans deliberately do not change
 
 Recorded so a future audit does not re-report them:
 
@@ -65,7 +175,7 @@ Recorded so a future audit does not re-report them:
   `DESIGN.md`. AUDIT.md prefers a slightly stronger `cubic-bezier(0.23,1,0.32,1)`, but
   the repo's own curve is a settled decision and these plans keep it.
 
-## Known findings with no plan yet
+### Known findings with no plan yet
 
 From the same audit, not selected for planning:
 

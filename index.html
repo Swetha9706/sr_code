@@ -5,727 +5,783 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Swetha Ramachandran · Portfolio</title>
 
+<!-- Page loader: critical CSS + session/reduced-motion decision, above everything else so it
+     paints before fonts/stylesheet. See Projects/prompts/prompt-page-loader.md -->
+<style>
+html.is-loading,html.is-loading body{overflow:hidden}
+.page-loader{display:none}
+html.is-loading .page-loader{
+  display:flex;align-items:center;justify-content:center;
+  position:fixed;inset:0;z-index:9999;background:#ED4175;
+}
+</style>
+<script>
+(function(){
+  'use strict';
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try {
+    if (sessionStorage.getItem('heroIntroPlayed')) {
+      document.documentElement.classList.add('hero-skip-intro');
+    } else {
+      sessionStorage.setItem('heroIntroPlayed', '1');
+      if (!reducedMotion) {
+        document.documentElement.classList.add('is-loading', 'hero-intro-hold');
+      }
+    }
+  } catch (e) {
+    /* sessionStorage unavailable (private mode, disabled storage) — fail open: intro plays, no loader forced */
+  }
+})();
+</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,400;1,600&family=DM+Mono:wght@400;500&family=Lora:wght@400;500&display=swap" rel="stylesheet">
-<link href="https://db.onlinewebfonts.com/c/729abe2eee284cfc39d87d386216e1be?family=Self+Modern+Text" rel="stylesheet" type="text/css"/>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Fraunces:ital,wght@1,400;1,500&family=Lora:ital,wght@0,400;1,700&family=Londrina+Sketch&display=swap" rel="stylesheet">
 
 <style>
+@font-face{
+  font-family:'Londrina Solid';
+  src:url('fonts/LondrinaSolid-Regular.otf') format('opentype');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
 :root{
-  --paper:        #FCFBFA;
-  --cotton-candy: #F8D9FF;
-  --border:       #ddd6ec;
-  --ultraviolet:  #5642EA;
-  --highlighter:  #EBF985;
-  --nectar:       #FFCAA6;
-  --teal:         #487571;
-  --ice-blue:     #D4F5F9;
-  --lavender:     #CACAFF;
-  --plum:         #630F49;
-  --ink:          #141018;
-  --muted:        #575165;
+  /* Moodboard v3 — see DESIGN.md */
+  --ivory:         #FDFCEF;
+  --cream:         #FEFBEA;
+  --blush:         #FCF0F4;
+  --linen:         #E7DECF;
+  --cocoa:         #30272A;
+  --cocoa-soft:    #5E5254;
+  --raspberry:     #ED4175;
+  --raspberry-ink: #B8245A;
+  --bubblegum:     #FF90D5;
+  --butter:        #FCEA87;
+  --mist:          #AABFF8;
+  --periwinkle:    #7586FA;
+
+  --font-display:'Londrina Solid',sans-serif;
+  --font-sketch:'Londrina Sketch','Londrina Solid',sans-serif;
+  --font-serif:'Fraunces',Georgia,serif;
+  --font-lora:'Lora',Georgia,serif;
+  --font-head:'Bricolage Grotesque',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+
+  --shadow-rest:2px 2px 0 var(--cocoa);
+  --shadow-hover:3px 3px 0 var(--cocoa);
+
+  /* motion tokens — photo-stack crossfade (hero media well) */
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+  --duration-base:900ms;   /* crossfade transition length between photos */
+  --stagger-step:3100ms;   /* dwell time each photo holds before the next crossfades in */
+
+  /* motion tokens — hero postcards tossed onto the table: pink "Welcome" card lands first, photo card follows on top */
+  --duration-toss:900ms;
+  --delay-toss-back:0ms;       /* pink "Welcome to Swetha's Portfolio" card */
+  --delay-toss-front:1000ms;   /* cream photo+bio card — pauses until the pink card has fully landed (900ms), then a beat later */
+  --toss-drop:460px;           /* how far above the resting spot each card starts */
+
+  /* motion tokens — hero content choreography (starts once the photo card has landed) + ambient sticker float */
+  --duration-fade:400ms;      /* badge entrance */
+  --duration-reveal:600ms;    /* headline / body / closing-line entrance */
+  --duration-scale:650ms;     /* hero visual (photo well) entrance */
+  --duration-sticker:500ms;   /* corner-sticker entrance pop */
+  --delay-badge:1900ms;        /* base offset = delay-toss-front + duration-toss, so content starts as the front card lands */
+  --delay-headline:2000ms;
+  --delay-body:2120ms;
+  --delay-closing:2220ms;
+  --delay-visual:2240ms;
+  --delay-sticker-br:2320ms;
+  --delay-sticker-bl:2380ms;
+  --float-amplitude:6px;      /* ambient float travel distance */
+  --float-duration:7s;        /* ambient float loop length */
 }
 
 html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;overflow-x:clip}
-body{background:var(--paper);color:var(--ink);font-family:'Lora',serif;overflow-x:clip}
+body{background:var(--ivory);color:var(--cocoa);font-family:var(--font-head);overflow-x:clip}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
 button{cursor:pointer;border:none;background:none;font-family:inherit}
+section{position:relative}
+mark{background:var(--butter);padding:0 .15em;border-radius:3px}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+
+/* ══ shared utility ══════════════════════════════════ */
+.wrap{max-width:1320px;margin:0 auto;padding:0 44px}
+
+.visually-hidden{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+
+.label{
+  font-family:var(--font-mono);font-size:12px;font-weight:500;
+  letter-spacing:.06em;text-transform:uppercase;
+}
+
+.mono-tag{
+  display:inline-flex;align-items:center;
+  font-family:var(--font-mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+  padding:6px 14px;border:1px solid var(--cocoa);border-radius:999px;
+  color:var(--cocoa);background:transparent;
+}
+
+.hard{transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s cubic-bezier(.2,.8,.2,1)}
+.hard:hover{box-shadow:var(--shadow-hover);transform:translate(-1px,-1px)}
+.hard:active{box-shadow:0 0 0 var(--cocoa);transform:translate(1px,1px)}
+
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--font-head);font-weight:700;font-size:16px;
+  padding:13px 24px;border-radius:999px;border:1px solid var(--cocoa);
+  min-height:44px;box-shadow:var(--shadow-rest);
+}
+.btn-primary{background:var(--bubblegum);color:var(--cocoa)}
+.btn-solid{background:var(--cocoa);color:var(--ivory);border-color:var(--cocoa);box-shadow:none}
+.btn-outline-inverse{background:transparent;color:var(--ivory);border:1px solid var(--ivory);box-shadow:2px 2px 0 var(--ivory)}
+.btn-outline-inverse:hover{box-shadow:3px 3px 0 var(--ivory)}
+
+.sticker-disc{
+  display:inline-flex;align-items:center;justify-content:center;text-align:center;
+  border-radius:50%;border:1px solid var(--cocoa);
+  font-family:var(--font-display);line-height:1.1;color:var(--cocoa);
+}
+.sticker-stamp{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  padding:8px 14px;border:1.5px dashed var(--cocoa);border-radius:10px;color:var(--cocoa);
+}
+
+@keyframes pop-in{
+  0%{opacity:0;transform:scale(.6) rotate(var(--rot,0deg))}
+  70%{opacity:1;transform:scale(1.06) rotate(var(--rot,0deg))}
+  100%{opacity:1;transform:scale(1) rotate(var(--rot,0deg))}
+}
+.sticker-animate{animation:pop-in .42s cubic-bezier(.2,.8,.2,1) both}
+
+[data-animate]{opacity:0;transform:translateY(20px);transition:opacity .5s cubic-bezier(.2,.8,.2,1),transform .5s cubic-bezier(.2,.8,.2,1)}
+[data-animate].is-visible{opacity:1;transform:translateY(0)}
 
 /* ══ NAV ═════════════════════════════════════════════ */
-.navbar{
-  position:sticky;top:0;z-index:200;
-  background:var(--paper);
-  border-bottom:1px solid var(--border);
-}
+.navbar{position:sticky;top:0;z-index:200;background:var(--cocoa)}
 .nav-inner{
   display:flex;align-items:center;justify-content:space-between;
-  padding:26px 44px;
+  padding:18px 44px;max-width:1320px;margin:0 auto;
 }
-.nav-brand{
-  font-family:'Cormorant Garamond',serif;
-  font-size:24px;font-weight:500;
-  color:var(--ink);letter-spacing:.01em;
-}
+.nav-brand{font-family:var(--font-display);font-size:19px;letter-spacing:.01em;color:var(--raspberry)}
 .nav-links{display:flex;align-items:center;gap:30px}
-.nav-link{
-  font-family:'DM Mono',monospace;
-  font-size:13px;letter-spacing:.04em;
-  color:var(--muted);transition:color .18s;
-}
-.nav-link:hover{color:var(--ink)}
+.nav-link{font-family:var(--font-mono);font-size:13px;letter-spacing:.04em;color:var(--ivory)}
+.nav-link:hover{color:var(--bubblegum);text-decoration:underline;text-underline-offset:4px}
 .nav-cta{
-  font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.04em;
-  background:var(--ultraviolet);color:var(--paper);
-  padding:9px 18px;border-radius:999px;
-  transition:opacity .2s;
+  font-family:var(--font-head);font-weight:700;font-size:13px;
+  background:var(--bubblegum);color:var(--cocoa);
+  padding:9px 18px;border-radius:999px;border:1px solid var(--ivory);
+  min-height:36px;display:inline-flex;align-items:center;
 }
-.nav-cta:hover{opacity:.88}
-
-.hamburger{
-  display:none;flex-direction:column;justify-content:center;
-  gap:5px;width:34px;height:34px;padding:4px;
-}
-.hamburger span{display:block;height:1.5px;background:var(--ink);border-radius:2px;transition:all .25s}
-.hamburger.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
-.hamburger.open span:nth-child(2){opacity:0}
-.hamburger.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+.hamburger{display:none;flex-direction:column;gap:5px;width:26px}
+.hamburger span{display:block;height:2px;background:var(--ivory);border-radius:2px}
 
 .mobile-menu{
-  display:none;position:fixed;inset:0;z-index:300;
-  background:var(--paper);padding:5.5rem 2rem 2rem;
-  flex-direction:column;overflow-y:auto;
+  position:fixed;inset:0;background:var(--cocoa);z-index:300;
+  display:flex;flex-direction:column;padding:28px;
+  transform:translateY(-100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);
 }
-.mobile-menu.open{display:flex}
-.mobile-close{
-  position:absolute;top:1.5rem;right:1.5rem;
-  font-family:'DM Mono',monospace;font-size:.72rem;letter-spacing:.06em;
-  background:var(--cotton-candy);border-radius:999px;
-  padding:.45rem 1rem;cursor:pointer;border:1px solid var(--border);color:var(--ink);
-}
-.mobile-nav{display:flex;flex-direction:column;gap:.1rem}
-.mobile-nav-link{
-  font-family:'Cormorant Garamond',serif;
-  font-size:2.4rem;font-weight:600;
-  color:var(--ink);padding:.4rem 0;
-  border-bottom:1px solid var(--border);display:block;
-}
-.mobile-nav-sub{
-  font-family:'DM Mono',monospace;font-size:.78rem;
-  color:var(--muted);padding:.35rem 0 .35rem 1.25rem;display:block;
-}
+.mobile-menu.open{transform:translateY(0)}
+.mobile-close{align-self:flex-end;font-family:var(--font-mono);font-size:13px;color:var(--ivory)}
+.mobile-nav{display:flex;flex-direction:column;gap:22px;margin-top:60px}
+.mobile-nav-link{font-family:var(--font-head);font-weight:700;font-size:30px;color:var(--ivory)}
+.mobile-nav-sub{font-family:var(--font-mono);font-size:13px;color:var(--mist);padding-left:12px}
 
 /* ══ HERO ════════════════════════════════════════════ */
-.hero{
-  background:var(--paper);
-  padding:88px 44px 76px;
-  text-align:center;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
+.hero{padding:clamp(64px,8vw,112px) 44px 80px;overflow:hidden}
+.hero-grid-bg{
+  position:absolute;inset:0;z-index:0;
+  background-image:
+    linear-gradient(rgba(237,65,117,.12) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(237,65,117,.12) 1px,transparent 1px);
+  background-size:40px 40px;
+  -webkit-mask-image:radial-gradient(ellipse 65% 70% at 50% 40%,#000 40%,transparent 85%);
+  mask-image:radial-gradient(ellipse 65% 70% at 50% 40%,#000 40%,transparent 85%);
+}
+.hero-stack{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:0 36px}
+/* Figma node 818:5400 "Slide 4:3 - 2" — cream mat, blurred shadow (exact recreation; the
+   soft double drop-shadow here is a deliberate exception to the site's hard-shadow rule). */
+.hero-back{
+  position:absolute;inset:0 36px;background:var(--cream);
+  border-radius:8px;padding:14px;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  box-shadow:0 8px 12px 6px rgba(12,12,13,.15),0 4px 4px 0 rgba(12,12,13,.3);
+  animation:heroTossBack var(--duration-toss) var(--ease-out) var(--delay-toss-back) both;
+}
+.hero-back-inner{
+  background:var(--raspberry);border-radius:6px;width:100%;height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(20px,6vw,73px);padding:clamp(28px,7vw,88px) clamp(20px,5vw,69px);overflow:hidden;
+}
+.hero-back-welcome{
+  font-family:var(--font-display);color:var(--cream);text-align:center;
+  font-size:clamp(26px,5.6vw,66px);line-height:.95;white-space:nowrap;margin:0;
+}
+.hero-card{
+  position:relative;background:var(--cream);border:1px solid var(--linen);
+  border-radius:8px;box-shadow:var(--shadow-rest);
+  display:grid;grid-template-columns:minmax(220px,323fr) auto minmax(260px,390fr);gap:0;align-items:stretch;
+  padding:14px 30px;
+  animation:heroTossFront var(--duration-toss) var(--ease-out) var(--delay-toss-front) both;
+}
+.hero-photo-wrap{
+  position:relative;align-self:center;width:100%;aspect-ratio:323/432;border-radius:6px;overflow:hidden;
+  animation:heroScaleIn var(--duration-scale) var(--ease-out) var(--delay-visual) both;
 }
 
-.hero-eyebrow{
-  font-family:'DM Mono',monospace;
-  font-size:13px;
-  text-transform:uppercase;
-  letter-spacing:.18em;
-  color:var(--ultraviolet);
-  margin-bottom:28px;
+/* photo-stack — ambient crossfade through 10 candid frames (9 unique photos, frame 0 held twice).
+   Loop length = 10 * --stagger-step; crossfade transition = --duration-base.
+   Keyframe percentages below are computed from those two tokens' DEFAULT values (900ms / 3100ms) —
+   if you change the tokens a lot, re-derive: fade-in-end = duration-base/loop; fade-out = (stagger-step-duration-base)/loop to stagger-step/loop. */
+.photo-stack{position:relative;width:100%;height:100%}
+.photo-frame{
+  position:absolute;inset:0;opacity:0;
+  animation:photoCrossfade calc(10 * var(--stagger-step)) linear infinite;
+  animation-delay:calc(var(--i) * -1 * var(--stagger-step));
 }
-
-.hero-name{
-  font-family:'Self Modern Text','Cormorant Garamond',serif;
-  font-size:104px;
-  font-weight:400;
-  font-style:normal;
-  line-height:.98;
-  letter-spacing:-.01em;
-  color:var(--ink);
-}
-
-.hero-squig{
-  display:block;
-  width:180px;
-  height:20px;
-  margin:22px auto 30px;
-}
-
-.hero-tagline{
-  font-family:'Lora',serif;
-  font-size:21px;
-  font-style:normal;
-  font-weight:400;
-  line-height:1.65;
-  color:var(--muted);
-  max-width:560px;
-}
-
-.hero-cta{
-  display:inline-flex;align-items:center;gap:.55rem;
-  font-family:'DM Mono',monospace;font-size:.72rem;letter-spacing:.1em;
-  color:var(--ultraviolet);margin-top:2.2rem;
-  transition:gap .2s cubic-bezier(0.22,1,0.36,1);
-}
-.hero-cta:hover{gap:.9rem}
-
-/* ══ PROJECTS DECO TILES ═════════════════════════════ */
-/* ── Animations ── */
-@keyframes spin-slow{to{transform:rotate(360deg)}}
-@keyframes fade-zoom-in{
-  from{opacity:0;transform:scale(.6)}
-  to  {opacity:1;transform:scale(1)}
-}
-@keyframes sway{
-  0%,100%{transform:translateX(0)}
-  50%    {transform:translateX(4px)}
-}
-@keyframes bg-reveal{
-  from{opacity:0;transform:scale(.88)}
-  to  {opacity:1;transform:scale(1)}
-}
-@media(prefers-reduced-motion:reduce){
-  .d-flower,.d-burst-purple,.d-squig,.hero-blob,.burst-sun,.burst-sun svg{animation:none}
-}
-
-/* ══ PROJECTS ════════════════════════════════════════ */
-.projects{padding:4rem 3rem 5rem;max-width:1280px;margin:0 auto}
-
-.projects-header{
-  display:flex;align-items:flex-end;justify-content:space-between;
-  margin-bottom:3.5rem;
-}
-.projects-eyebrow{
-  font-family:'DM Mono',monospace;
-  font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--ultraviolet);
-  display:flex;align-items:center;gap:.65rem;
-  margin-bottom:.85rem;
-}
-.projects-eyebrow::before{content:'';width:1.5rem;height:1px;background:var(--ultraviolet)}
-.projects-heading{
-  font-family:'Cormorant Garamond',serif;
-  font-size:clamp(2.8rem,5vw,5rem);
-  font-weight:600;font-style:italic;
-  line-height:.93;letter-spacing:-.025em;color:var(--ink);
-}
-.projects-see-all{
-  font-family:'DM Mono',monospace;font-size:.72rem;letter-spacing:.06em;
-  color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:.15rem;
-  transition:color .18s,border-color .18s;
-  align-self:flex-end;margin-bottom:.2rem;
-}
-.projects-see-all:hover{color:var(--ultraviolet);border-color:var(--ultraviolet)}
-
-/* ── Bento grid ──
-   One lead card spanning both columns, then the supporting pair beneath it.
-   The row gap is deliberately larger than the column gap so the pair reads as
-   one group sitting under the lead, rather than three equal siblings. */
-.projects-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  column-gap:48px;
-  row-gap:52px;
-}
-.project-card--lead{grid-column:1 / -1}
-
-/* ── Card base ──
-   Each card carries its accent at rest and reverses its type out in Paper.
-   Fills are keyed by modifier class, not :nth-child, so the grid can be
-   reordered without the colours following the wrong project. */
-.project-card{
-  position:relative;
-  display:flex;
-  flex-direction:column;
-  justify-content:flex-start;
-  border-radius:28px;
-  overflow:hidden;
-  color:var(--paper);
-  padding:2.2rem;
-  height:380px;
-  cursor:pointer;
-}
-/* The hero image covers the card at rest, so the accent is what hover reveals
-   rather than what the card wears. --card-fg is the type colour over the
-   image; on hover every card reverses out to Paper over its accent. */
-.project-card--kretha{background:var(--ultraviolet);--card-fg:var(--ink)}
-.project-card--sip{background:var(--teal);--card-fg:var(--paper)}
-.project-card--future{background:var(--plum);--card-fg:var(--ink)}
-
-/* Lockup placement follows each image's quiet zone rather than one rule:
-   Krētha's collage is dense at the bottom so its lockup sits at the top; the
-   other two are quiet at the bottom. The description takes the opposite end. */
-.project-card--sip,
-.project-card--future{justify-content:flex-end}
-
-/* ── Floating images inside card ── */
-.card-visuals{
-  position:absolute;
-  inset:0;
-  pointer-events:none;
-  transition:opacity 160ms cubic-bezier(0.22,1,0.36,1);
-}
-.project-card:focus-visible .card-visuals{opacity:0}
-
-/* Full-bleed: the image is the card's surface, clipped by its 28px radius.
-   No rotation, no lift, no radius of its own — the collage-thumbnail
-   treatment is gone. height:auto is load-bearing where it appears below,
-   because the width/height HTML attributes are presentational hints that
-   would otherwise pin the used height to the intrinsic pixel value. */
-.card-img{
-  position:absolute;
-  object-fit:cover;
-}
-
-/* One full-bleed rule; each card only chooses which part of its image to
-   frame. Cover everywhere means the card can never outgrow its image. */
-.card-img-1{
-  inset:0;width:100%;height:100%;
-}
-/* Krētha's collage is quiet at the top-left and dense below. */
-.project-card--kretha .card-img-1{object-position:center top}
-/* Sip & Scones: café on the left, tablet on the right. */
-.project-card--sip .card-img-1{object-position:center}
-/* FutureScope: cropped so the handset already sits right of centre. */
-.project-card--future .card-img-1{object-position:center}
-
-/* ── Scrim ──
-   Guarantees the lockup's contrast over photography instead of trusting the
-   image to stay quiet where the type sits. Clears with the image on hover. */
-.card-scrim{
-  position:absolute;
-  inset:0;
-  pointer-events:none;
-  transition:opacity 160ms cubic-bezier(0.22,1,0.36,1);
-}
-.project-card--kretha .card-scrim{
-  background:linear-gradient(to bottom,rgba(252,251,250,.92),rgba(252,251,250,0) 46%);
-}
-.project-card--future .card-scrim{
-  background:linear-gradient(to top,rgba(252,251,250,.96),rgba(252,251,250,0) 46%);
-}
-.project-card--sip .card-scrim{
-  background:linear-gradient(to top,rgba(12,22,20,.86),rgba(12,22,20,.08) 56%);
-}
-.project-card:focus-visible .card-scrim{opacity:0}
-
-/* ── Description overlay (hidden until hover) ──
-   The right reserve is derived from each card's own motif width, so the two
-   always clear each other by 28px no matter which motif the card carries.
-   Type steps down on the half-width cards: at the lead card's size their
-   ~325px column would run about 13 characters a line. */
-.card-desc{
-  position:absolute;
-  bottom:2.2rem;left:2.2rem;
-  right:calc(2.2rem + 90px);   /* clears the arrow at bottom-right */
-
-  font-family:'Cormorant Garamond',serif;
-  font-size:1.05rem;
-  font-weight:600;
-  line-height:1.55;
-  color:var(--paper);
-  opacity:0;
-  transition:opacity 160ms cubic-bezier(0.22,1,0.36,1);
-  pointer-events:none;
-  max-width:44ch;
-}
-.project-card--lead .card-desc{
-  font-size:clamp(1.25rem,1.8vw,1.5rem);
-  line-height:1.45;
-  max-width:40ch;
-}
-/* Cards whose lockup is at the bottom put their description at the top. */
-.project-card--sip .card-desc,
-.project-card--future .card-desc{bottom:auto;top:2.2rem;right:calc(3.5rem + var(--motif-w,100px) + 28px)}
-.project-card:focus-visible .card-desc{opacity:1}
-
-/* ── Card lockup: title stacked over category, bottom-left ── */
-.card-footer{
-  position:relative;
-  z-index:2;
-  display:flex;
-  flex-direction:column;
-  gap:12px;
-}
-.card-name{
-  font-family:'Cormorant Garamond',serif;
-  font-size:clamp(1.6rem,2.6vw,34px);
-  font-weight:600;
-  line-height:1.05;
-  color:var(--card-fg);
-  letter-spacing:-.015em;
-  transition:color 160ms cubic-bezier(0.22,1,0.36,1);
-}
-/* Full Paper, not a tint: at 14px this is small text, and on Teal any alpha
-   below 1 drops under the 4.5:1 floor. Hierarchy comes from size and tracking
-   instead of opacity. */
-.card-cat{
-  font-family:'DM Mono',monospace;
-  font-size:13px;
-  letter-spacing:.12em;
-  text-transform:uppercase;
-  color:var(--card-fg);
-  font-weight:400;
-  transition:color 160ms cubic-bezier(0.22,1,0.36,1);
-}
-.card-arrow{
-  position:absolute;
-  right:2.2rem;bottom:2.2rem;
-  font-family:'DM Mono',monospace;
-  font-size:.8rem;letter-spacing:.04em;
-  color:var(--paper);
-  opacity:0;
-  transform:translateX(-6px);
-  transition:opacity 160ms cubic-bezier(0.22,1,0.36,1),
-             transform 160ms cubic-bezier(0.22,1,0.36,1);
-  white-space:nowrap;
-}
-.project-card:focus-visible .card-arrow{opacity:1;transform:translateX(0)}
-
-/* Once the image clears, everything sits on the accent field. */
-.project-card:focus-visible .card-name,
-.project-card:focus-visible .card-cat{color:var(--paper)}
-
-/* ── Corner motif: the hover reward, once the imagery clears ──
-   Each motif keeps its own exported dimensions; no shared sizing rule. */
-.card-motif{
-  position:absolute;
-  display:block;
-  top:2.75rem;right:3.5rem;
-  pointer-events:none;
-  opacity:0;
-  scale:.92;
-  transition:opacity 160ms cubic-bezier(0.22,1,0.36,1),
-             scale 160ms cubic-bezier(0.22,1,0.36,1),
-             translate 160ms cubic-bezier(0.22,1,0.36,1),
-             rotate 160ms cubic-bezier(0.22,1,0.36,1);
-}
-
-/* Each motif arrives with its own gesture, taken from the Figma timeline
-   (node 709:19) and scaled from its page-entrance distances down to hover
-   range: the flower rises and grows, the rainbow slides in from the right,
-   the bloom spins into place (see the keyframes below).
-   Figma also rotates the flower -90deg, which is omitted deliberately — the
-   mark is four identical petals on a 4-fold axis, so a quarter turn is a
-   visual no-op. Its readable gesture is the rise, not the rotation.
-   translate/rotate/scale are the independent transform properties, so they
-   compose with each other and with the bloom's rotation animation instead of
-   fighting over one `transform` value. */
-.card-motif--flower{translate:0 14px}
-.card-motif--rainbow{translate:28px 0}
-
-.project-card:focus-visible .card-motif{opacity:1;scale:1;translate:0 0}
-
-/* Touch devices fire :hover on tap, so without this gate every tap on a
-   card plays the whole reveal — photo dissolving, accent flooding — and
-   then navigates away. :focus-visible stays ungated so keyboard access to
-   the same state works on every device. */
+.photo-frame img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.photo-frame.crop{overflow:hidden}
+.photo-frame.crop img{position:absolute;max-width:none;object-fit:fill;width:var(--iw);height:var(--ih);left:var(--il);top:var(--it)}
 @media (hover: hover) and (pointer: fine){
-  .project-card:hover .card-visuals{opacity:0}
-  .project-card:hover .card-scrim{opacity:0}
-  .project-card:hover .card-desc{opacity:1}
-  .project-card:hover .card-arrow{opacity:1;transform:translateX(0)}
-  .project-card:hover .card-name,
-  .project-card:hover .card-cat{color:var(--paper)}
-  .project-card:hover .card-motif{opacity:1;scale:1;translate:0 0}
+  .photo-stack:hover .photo-frame{animation-play-state:paused}
 }
 
-/* Entering: each element carries its own duration and stagger here, on the
-   destination state. The base rules above own the exit, which is uniformly
-   160ms with no delay — leaving a card should snap, not linger. */
-.project-card:hover .card-visuals,
-.project-card:focus-visible .card-visuals,
-.project-card:hover .card-scrim,
-.project-card:focus-visible .card-scrim{
-  transition-duration:200ms;
+@keyframes photoCrossfade{
+  0%{opacity:0}
+  3%{opacity:1}
+  7%{opacity:1}
+  10%{opacity:0}
+  100%{opacity:0}
 }
-.project-card:hover .card-desc,
-.project-card:focus-visible .card-desc{
-  transition-duration:220ms;
-  transition-delay:40ms;
-}
-.project-card:hover .card-motif,
-.project-card:focus-visible .card-motif{
-  transition-duration:220ms;
-  transition-delay:60ms;
-}
-.project-card:hover .card-arrow,
-.project-card:focus-visible .card-arrow{
-  transition-duration:200ms;
-  transition-delay:90ms;
-}
-.project-card:hover .card-name,
-.project-card:hover .card-cat,
-.project-card:focus-visible .card-name,
-.project-card:focus-visible .card-cat{
-  transition-duration:200ms;
-}
-/* The span carries the size so --motif-w drives the glyph and the
-   description's reserve from one value; the SVG just fills it. */
-.card-motif svg{display:block;width:100%;height:100%}
-.card-motif--flower{width:var(--motif-w);height:86px}
-.card-motif--rainbow{width:var(--motif-w);height:62px}
-.card-motif--bloom{width:var(--motif-w);height:98px}
-.project-card--kretha{--motif-w:86px}
-.project-card--sip{--motif-w:124px}
-.project-card--future{--motif-w:98px}
 
-/* The bloom is the one animated node in the Figma: a 2s rotation. It only
-   turns while the card is actually hovered. */
-@media(prefers-reduced-motion:no-preference){
-  .project-card:focus-visible .card-motif--bloom{
-    animation:card-bloom-spin 800ms cubic-bezier(0.23,1,0.32,1) 60ms both;
+@media (prefers-reduced-motion:reduce){
+  .photo-frame{opacity:0}
+  .photo-frame:first-child{opacity:1}
+}
+.hero-divider{width:1px;align-self:stretch;background:var(--linen);margin:0 28px}
+.hero-copy{display:flex;flex-direction:column;gap:19px;justify-content:center;padding:28px 0}
+.hero-text-title{
+  font-family:var(--font-serif);font-style:italic;font-weight:400;font-size:clamp(22px,2.6vw,29px);line-height:1.2;color:var(--cocoa);
+  animation:heroRevealUp var(--duration-reveal) var(--ease-out) var(--delay-headline) both;
+}
+.hero-text-body{
+  font-family:var(--font-lora);font-style:normal;font-weight:400;font-size:16px;line-height:1.5;color:var(--cocoa);
+  animation:heroRevealUp var(--duration-reveal) var(--ease-out) var(--delay-body) both;
+}
+.hero-text-close{
+  font-family:var(--font-lora);font-style:italic;font-weight:700;font-size:16px;line-height:1.5;color:var(--cocoa);max-width:32ch;
+  animation:heroRevealUp var(--duration-reveal) var(--ease-out) var(--delay-closing) both;
+}
+
+/* hero card — subtle depth-only hover, no lift (card isn't a link; avoid implying false affordance) */
+.hero-card{transition:box-shadow .2s var(--ease-out)}
+@media (hover: hover) and (pointer: fine){
+  .hero-card:hover{box-shadow:var(--shadow-hover)}
+}
+
+.hero-sticker-badge{
+  position:absolute;top:-40px;right:6%;z-index:3;
+  width:clamp(84px,9vw,100px);height:clamp(84px,9vw,100px);
+  animation:
+    heroStickerPop var(--duration-fade) var(--ease-out) var(--delay-badge) both,
+    heroFloat var(--float-duration) ease-in-out calc(var(--delay-badge) + var(--duration-fade)) infinite alternate;
+}
+.hero-sticker-badge svg{display:block;width:100%;height:100%}
+.hero-sticker-badge .badge-flower{
+  position:absolute;inset:0;margin:auto;width:40%;height:40%;
+}
+.hero-sticker-corner{
+  position:absolute;z-index:2;width:clamp(48px,6vw,64px);height:clamp(48px,6vw,64px);
+}
+.hero-sticker-corner--br{
+  right:6%;bottom:6%;--rest-rotate:4deg;
+  animation:
+    heroStickerPop var(--duration-sticker) var(--ease-out) var(--delay-sticker-br) both,
+    heroStickerFloat var(--float-duration) ease-in-out calc(var(--delay-sticker-br) + var(--duration-sticker)) infinite alternate;
+}
+.hero-sticker-corner--bl{
+  left:2%;bottom:3%;--rest-rotate:-6deg;
+  animation:
+    heroStickerPop var(--duration-sticker) var(--ease-out) var(--delay-sticker-bl) both,
+    heroStickerFloat var(--float-duration) ease-in-out calc(var(--delay-sticker-bl) + var(--duration-sticker)) infinite alternate;
+}
+.hero-sticker-corner img{display:block;width:100%;height:100%}
+
+/* hero entrance + ambient-float keyframes */
+/* postcards tossed onto a table: drop straight down from above, with a little rotational
+   wobble/overshoot as each card "lands", then settle to its resting tilt. */
+@keyframes heroTossBack{
+  0%{opacity:0;transform:translateY(calc(-1 * var(--toss-drop))) rotate(12deg)}
+  55%{opacity:1;transform:translateY(8px) rotate(-9deg)}
+  75%{transform:translateY(-4px) rotate(-3deg)}
+  100%{transform:translateY(0) rotate(-5.95deg)}
+}
+@keyframes heroTossFront{
+  0%{opacity:0;transform:translateY(calc(-1 * var(--toss-drop))) rotate(9deg)}
+  55%{opacity:1;transform:translateY(8px) rotate(-5deg)}
+  75%{transform:translateY(-4px) rotate(2deg)}
+  100%{transform:translateY(0) rotate(0deg)}
+}
+@keyframes heroFadeIn{
+  0%{opacity:0}
+  100%{opacity:1}
+}
+@keyframes heroRevealUp{
+  0%{opacity:0;transform:translateY(18px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+@keyframes heroScaleIn{
+  0%{opacity:0;transform:scale(.96)}
+  100%{opacity:1;transform:scale(1)}
+}
+@keyframes heroFloat{
+  0%{transform:translateY(0)}
+  100%{transform:translateY(calc(-1 * var(--float-amplitude)))}
+}
+@keyframes heroStickerPop{
+  0%{opacity:0;transform:scale(.7) rotate(var(--rest-rotate,0deg))}
+  100%{opacity:1;transform:scale(1) rotate(var(--rest-rotate,0deg))}
+}
+@keyframes heroStickerFloat{
+  0%{transform:translateY(0) rotate(var(--rest-rotate,0deg))}
+  100%{transform:translateY(calc(-1 * var(--float-amplitude))) rotate(var(--rest-rotate,0deg))}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .hero-back,.hero-card,
+  .hero-text-title,.hero-text-body,.hero-text-close,
+  .hero-sticker-badge,.hero-sticker-corner--br,.hero-sticker-corner--bl,
+  .hero-photo-wrap{
+    animation:none!important;opacity:1!important;transform:none!important;
   }
-}
-/* The hover half needs the pointer gate too, or tapping the card on a phone
-   starts a 2s infinite rotation on a motif that stays invisible until the
-   navigation lands. Same reason the other six hover rules are gated. */
-@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine){
-  .project-card:hover .card-motif--bloom{
-    animation:card-bloom-spin 800ms cubic-bezier(0.23,1,0.32,1) 60ms both;
-  }
-}
-/* One turn that lands at rest, matching Figma node 709:71 (-360deg -> 0 with
-   a settle), not an endless spinner. `both` holds the resting angle. */
-@keyframes card-bloom-spin{from{rotate:-360deg}to{rotate:0deg}}
-
-/* The gestures above are movement, so reduced motion drops them and keeps
-   only the fade. */
-@media(prefers-reduced-motion:reduce){
-  .card-motif,
-  .card-motif--flower,
-  .card-motif--rainbow{translate:none;rotate:none;scale:1}
+  .hero-back{transform:rotate(-5.95deg)!important}
+  .hero-sticker-corner--br{transform:rotate(4deg)!important}
+  .hero-sticker-corner--bl{transform:rotate(-6deg)!important}
 }
 
-/* ══ OFF THE CLOCK ═══════════════════════════════════ */
-.otc{
-  background:var(--paper);
-  border-top:1px solid var(--border);
-  padding:60px 44px;
+html.hero-skip-intro .hero-back{
+  animation:heroTossBack 1ms var(--ease-out) 0ms both;
 }
-.otc-inner{
-  max-width:860px;
-  margin:0 auto;
-  display:grid;
-  grid-template-columns:280px 1fr;
-  column-gap:44px;
-  align-items:center;
+html.hero-skip-intro .hero-card{
+  animation:heroTossFront 1ms var(--ease-out) 0ms both;
 }
-.otc-photo{
-  border-radius:20px;
-  height:280px;
-  background:#ede8e0;
-  background-image:repeating-linear-gradient(
-    45deg,transparent,transparent 12px,
-    rgba(99,15,73,.06) 12px,rgba(99,15,73,.06) 13px
-  );
-  display:flex;
-  align-items:flex-end;
-  padding:14px 16px;
+html.hero-skip-intro .hero-photo-wrap{
+  animation:heroScaleIn 1ms var(--ease-out) 0ms both;
 }
-.otc-photo-label{
-  font-family:'DM Mono',monospace;
-  font-size:11px;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--plum);opacity:.75;
+html.hero-skip-intro .hero-text-title{
+  animation:heroRevealUp 1ms var(--ease-out) 0ms both;
 }
-.otc-eyebrow{
-  font-family:'DM Mono',monospace;
-  font-size:12px;text-transform:uppercase;letter-spacing:.16em;
-  color:var(--ultraviolet);
-  margin-bottom:16px;
+html.hero-skip-intro .hero-text-body{
+  animation:heroRevealUp 1ms var(--ease-out) 0ms both;
 }
-.otc-heading{
-  font-family:'Cormorant Garamond',serif;
-  font-size:40px;font-weight:500;
-  line-height:1.1;color:var(--ink);
-  margin-bottom:18px;
+html.hero-skip-intro .hero-text-close{
+  animation:heroRevealUp 1ms var(--ease-out) 0ms both;
 }
-.otc-body{
-  font-family:'Lora',serif;
-  font-size:18px;line-height:1.7;
-  color:var(--muted);max-width:520px;
+html.hero-skip-intro .hero-sticker-badge{
+  animation:
+    heroStickerPop 1ms var(--ease-out) 0ms both,
+    heroFloat var(--float-duration) ease-in-out 0ms infinite alternate;
 }
-@media(max-width:860px){
-  .otc{padding:48px 20px}
-  .otc-inner{grid-template-columns:1fr;gap:32px}
-  .otc-photo{height:220px}
+html.hero-skip-intro .hero-sticker-corner--br{
+  animation:
+    heroStickerPop 1ms var(--ease-out) 0ms both,
+    heroStickerFloat var(--float-duration) ease-in-out 0ms infinite alternate;
+}
+html.hero-skip-intro .hero-sticker-corner--bl{
+  animation:
+    heroStickerPop 1ms var(--ease-out) 0ms both,
+    heroStickerFloat var(--float-duration) ease-in-out 0ms infinite alternate;
 }
 
-/* ══ CONTACT + FOOTER (merged closing) ═══════════════ */
-.ct-eye{
-  font-family:'DM Mono',monospace;font-size:.7rem;
-  letter-spacing:.14em;text-transform:uppercase;
-  color:var(--ultraviolet);margin-bottom:1.25rem;position:relative;
-}
-.ct-title{
-  font-family:'Cormorant Garamond',serif;
-  font-size:clamp(2.6rem,6.5vw,5rem);
-  font-weight:600;line-height:1;
-  color:var(--ink);margin-bottom:.9rem;position:relative;letter-spacing:-.02em;
-}
-.ct-title em{font-style:italic;color:var(--ultraviolet)}
-.ct-sub{
-  font-family:'Lora',serif;
-  font-size:1rem;color:var(--muted);
-  max-width:40ch;margin:0 auto 2.5rem;line-height:1.72;position:relative;
-}
-.ct-btns{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;position:relative}
-.cb-dark{
-  background:var(--ultraviolet);color:var(--paper);
-  padding:.75rem 1.75rem;border-radius:999px;
-  font-family:'DM Mono',monospace;font-size:.72rem;letter-spacing:.06em;display:inline-block;
-  transition:opacity .2s,transform .18s;
-}
-.cb-dark:hover{opacity:.9;transform:translateY(-2px)}
-.cb-light{
-  background:var(--paper);color:var(--ink);
-  padding:.75rem 1.75rem;border-radius:999px;
-  border:1px solid var(--border);
-  font-family:'DM Mono',monospace;font-size:.72rem;letter-spacing:.06em;display:inline-block;
-  transition:border-color .18s,transform .18s;
-}
-.cb-light:hover{border-color:var(--ultraviolet);transform:translateY(-2px)}
-
-/* ══ FOOTER ══════════════════════════════════════════ */
-.footer{
-  background:var(--cotton-candy);
-  border-top:1px solid var(--border);
-  position:relative;overflow:hidden;
-}
-.footer::before{
-  content:'SR';
-  position:absolute;font-family:'Self Modern Text','Cormorant Garamond',serif;
-  font-size:26vw;color:rgba(99,15,73,.06);
-  letter-spacing:-.03em;
-  top:42%;left:50%;transform:translate(-50%,-50%);
-  pointer-events:none;line-height:1;
-}
-.footer-inner{
-  padding:6.5rem 2rem 3rem;
-  display:flex;flex-direction:column;align-items:center;text-align:center;
-  position:relative;
-}
-.footer-meta{
-  margin-top:3.25rem;padding-top:1.6rem;
-  border-top:1px solid var(--border);
-  width:100%;max-width:620px;
-  display:flex;flex-direction:column;align-items:center;gap:.6rem;
-}
-.footer-contact-line{
-  font-family:'DM Mono',monospace;
-  font-size:13px;letter-spacing:.04em;color:var(--muted);
-}
-.footer-contact-line a{color:var(--muted);transition:color .15s}
-.footer-contact-line a:hover{color:var(--ultraviolet)}
-.footer-contact-line .sep{margin:0 .55rem;opacity:.45}
-.footer-copyright{
-  font-family:'DM Mono',monospace;
-  font-size:12px;letter-spacing:.06em;
-  color:var(--muted);text-align:center;
+/* page loader: freeze the hero's own entrance at frame 0 while the loader covers it —
+   released (hero-intro-hold removed) once the loader has lifted and the beat has passed,
+   so the existing postcard-toss choreography plays fresh right on cue. */
+html.hero-intro-hold .hero-back,
+html.hero-intro-hold .hero-card,
+html.hero-intro-hold .hero-photo-wrap,
+html.hero-intro-hold .hero-text-title,
+html.hero-intro-hold .hero-text-body,
+html.hero-intro-hold .hero-text-close,
+html.hero-intro-hold .hero-sticker-badge,
+html.hero-intro-hold .hero-sticker-corner--br,
+html.hero-intro-hold .hero-sticker-corner--bl{
+  animation-play-state:paused;
 }
 
-/* ══ SCROLL ANIMATIONS ═══════════════════════════════ */
-[data-animate]{opacity:0;transform:translateY(22px)}
-@media(prefers-reduced-motion:no-preference){
-  [data-animate]{transition:opacity .6s cubic-bezier(0.22,1,0.36,1),transform .6s cubic-bezier(0.22,1,0.36,1)}
+@media (max-width:640px){
+  .hero-stack{padding:0 20px}
+  .hero-back{inset:0 20px}
+  .hero-card{grid-template-columns:1fr;text-align:left;padding:20px}
+  .hero-divider{display:none}
+  .hero-photo-wrap{max-width:220px;margin:0 auto}
+  .hero-copy{padding:20px 4px 4px}
+  .hero-sticker-badge{top:-30px;right:8%}
+  .hero-sticker-corner--bl{display:none}
 }
-[data-animate].is-visible{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){[data-animate]{opacity:1;transform:none}}
 
-/* ══ RESPONSIVE ══════════════════════════════════════ */
-@media(max-width:860px){
+/* ══ SECTION HEADS ═══════════════════════════════════ */
+.sec-head{margin-bottom:36px}
+.sec-head .label{color:var(--raspberry-ink);margin-bottom:10px;display:block}
+.sec-title{
+  font-family:var(--font-head);font-weight:700;font-size:clamp(30px,4vw,40px);
+  line-height:1.2;letter-spacing:-.02em;color:var(--cocoa);
+}
+.sec-intro{font-family:var(--font-head);font-size:16px;color:var(--cocoa-soft);margin-top:6px}
+
+/* ══ ABOUT ═══════════════════════════════════════════ */
+.about{padding:clamp(200px,20vw,320px) 44px;background:var(--cream);text-align:center}
+.about-inner{max-width:900px;margin:0 auto}
+.about-statement{
+  font-family:var(--font-head);font-weight:700;font-size:clamp(26px,3.6vw,40px);
+  line-height:1.35;letter-spacing:-.01em;color:var(--cocoa);
+}
+
+/* ══ MARQUEE ═════════════════════════════════════════ */
+.marquee{
+  background:var(--raspberry);border-top:1px solid var(--cocoa);border-bottom:1px solid var(--cocoa);
+  overflow:hidden;white-space:nowrap;padding:18px 0;
+}
+.marquee-track{display:inline-flex;animation:marquee 26s linear infinite}
+.marquee-item{
+  font-family:var(--font-head);font-weight:700;font-size:18px;color:var(--cocoa);
+  padding:0 20px;display:inline-flex;align-items:center;gap:20px;
+}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){
+  .marquee-track{animation:none}
+}
+
+/* ══ WORK (Figma node 791:1107, file t5QOjaPoSkx7ojkX1FPyQt) ══ */
+.work{padding:clamp(64px,8vw,126px) 44px}
+.work .sec-head{max-width:1066px;margin:0 auto 32px}
+.work .sec-head .label{
+  font-family:var(--font-display);font-size:21px;letter-spacing:.06em;
+  color:var(--cocoa-soft);margin-bottom:12px;
+}
+.work .sec-title{
+  font-family:var(--font-head);font-weight:700;font-size:26px;
+  line-height:1.3;letter-spacing:0;color:var(--cocoa);max-width:66ch;
+}
+.work-grid{max-width:1190px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+.work-row{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:stretch}
+@media (max-width:860px){.work-row{grid-template-columns:1fr}}
+.card{
+  position:relative;background:var(--cream);border:1px solid var(--cocoa);border-radius:28px;
+  padding:24px;display:flex;flex-direction:column;gap:20px;
+  transition:box-shadow .16s cubic-bezier(.2,.8,.2,1),transform .16s cubic-bezier(.2,.8,.2,1);
+}
+.card:hover{box-shadow:var(--shadow-hover);transform:translate(-1px,-1px)}
+.card-cover{border:1px solid #ccc;border-radius:20px;height:378px;overflow:hidden}
+.card-visual{border:1px solid #ccc;border-radius:16px;height:407px;overflow:hidden}
+.card-visual--framed{border-radius:19px;height:410px;overflow:hidden}
+.card-cover img,.card-visual img,.card-visual--framed img{width:100%;height:100%;object-fit:cover;display:block}
+.card-meta{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  font-family:var(--font-mono);font-weight:500;color:var(--cocoa-soft);text-transform:uppercase;
+}
+.card-meta span:first-child{font-size:14px;letter-spacing:.06em}
+.card-meta span:last-child{font-size:18px;letter-spacing:.06em}
+.card-content{display:flex;flex-direction:column;gap:12px}
+.card-content--inset{padding:0 12px}
+.card-title{font-family:var(--font-head);font-weight:700;font-size:38px;line-height:1.15;letter-spacing:-.01em;color:var(--cocoa)}
+.card-desc{font-family:var(--font-head);font-size:18px;line-height:1.7;color:var(--cocoa-soft)}
+.card-desc--ink{color:var(--cocoa)}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.card-tags{display:flex;flex-wrap:wrap;gap:8px}
+.card-tags .mono-tag{font-size:11px;padding:8px 12px;letter-spacing:.06em}
+.card-arrow{
+  flex-shrink:0;width:67px;height:67px;border-radius:999px;border:1px solid var(--cocoa);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);font-weight:700;font-size:22px;
+  background:var(--periwinkle);color:var(--cream);box-shadow:var(--shadow-rest);
+  transition:transform .16s cubic-bezier(.2,.8,.2,1);
+}
+.card:hover .card-arrow{transform:translate(2px,-2px)}
+
+/* ══ EXPERTISE (Figma node 843:153, replaces Contact) ═ */
+.expertise{padding:clamp(64px,8vw,112px) 44px;background:var(--blush)}
+.expertise-wrap{max-width:1320px;margin:0 auto}
+.expertise-head{
+  display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;
+  margin-bottom:clamp(40px,6vw,64px);
+}
+.expertise-title{
+  font-family:var(--font-display);font-size:clamp(48px,8vw,108px);
+  line-height:1;color:var(--cocoa);
+}
+.expertise-blurb{
+  font-family:var(--font-head);font-weight:700;font-size:18px;line-height:1.55;
+  color:var(--cocoa);max-width:30ch;
+}
+.expertise-panel{max-width:380px}
+.expertise-tabs{display:flex;flex-direction:column;gap:20px;margin-bottom:28px}
+.expertise-tab{
+  font-family:var(--font-head);font-weight:600;font-size:18px;line-height:1.5;
+  color:var(--cocoa);text-align:left;text-decoration:none;
+  min-height:44px;display:flex;align-items:center;
+}
+.expertise-tab[aria-pressed="true"]{text-decoration:underline;text-underline-offset:.2em}
+.expertise-desc{font-family:var(--font-head);font-size:18px;line-height:1.55;color:var(--cocoa-soft)}
+
+/* ══ FOOTER (Figma node 791:1229 — exact size, 1864×819) ══ */
+.footer{background:var(--cocoa);color:var(--ivory);position:relative;overflow:hidden}
+.footer-canvas-wrap{position:relative;width:100%;overflow:hidden;aspect-ratio:1864/819}
+.footer-canvas{
+  position:absolute;top:0;left:50%;margin-left:-932px;
+  width:1864px;height:819px;
+  transform-origin:top center;transform:scale(var(--footer-scale,1));
+}
+
+.ft-title{
+  position:absolute;left:93px;top:196px;width:762px;
+  font-family:var(--font-display);font-weight:400;font-size:91.362px;line-height:90.39px;
+  letter-spacing:1.8272px;color:var(--ivory);
+}
+.ft-accent{color:var(--raspberry)}
+
+.ft-links{position:absolute;left:1101.25px;top:166px;display:flex;gap:85.5px}
+.ft-col{display:flex;flex-direction:column;gap:46.5px}
+.ft-col-label{font-family:var(--font-display);font-size:25.898px;letter-spacing:.518px;color:var(--periwinkle)}
+.ft-col a{
+  font-family:var(--font-head);font-weight:400;font-size:25.898px;letter-spacing:.518px;
+  color:var(--ivory);text-decoration:none;white-space:nowrap;
+}
+.ft-col a:hover{color:var(--bubblegum)}
+
+.ft-email{
+  position:absolute;left:1591px;top:130px;width:142px;
+  display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none;
+}
+.ft-email img{width:100%;height:115.051px;object-fit:contain;transform:rotate(-4deg)}
+.ft-email span{font-family:var(--font-display);font-size:24.405px;letter-spacing:-.9762px;color:var(--periwinkle)}
+
+.ft-round-sticker{position:absolute;left:1558px;top:351px;width:222.263px;height:222.263px}
+.ft-round-text{font-family:var(--font-display);font-size:20.98px;letter-spacing:.14em;fill:var(--periwinkle)}
+
+.footer-rule{position:absolute;left:80px;top:599px;width:1700px;border-top:2px solid var(--ivory)}
+
+.footer-wordmark{
+  position:absolute;left:931.5px;top:647px;transform:translateX(-50%);
+  font-family:var(--font-sketch);color:var(--raspberry);
+  font-size:200.982px;letter-spacing:-8.0393px;line-height:1;white-space:nowrap;
+  user-select:none;
+}
+
+@media (max-width:720px){
+  .nav-links{display:none}
   .hamburger{display:flex}
-  .nav-links,.nav-cta{display:none}
-  .nav-inner{padding:18px 20px}
-  .hero{padding:64px 24px 56px}
-  .hero-name{font-size:clamp(3rem,14vw,104px)}
-  .projects{padding:3.5rem 1.5rem 5rem}
-  .projects-grid{max-width:100%}
-  .projects-header{flex-direction:column;align-items:flex-start;gap:1rem}
-  .footer-inner{padding:4rem 1.25rem 2.5rem}
-  .footer::before{font-size:44vw}
-}
-/* The pair stops being a pair once each half is too narrow to hold a
-   34px title beside its imagery — the grid becomes one column instead. */
-@media(max-width:760px){
-  .projects-grid{grid-template-columns:minmax(0,1fr);row-gap:24px}
-  .project-card--lead{grid-column:auto}
-  .project-card{height:320px;padding:1.9rem}
-  .card-arrow{right:1.9rem;bottom:1.9rem}
-  .card-motif{top:2rem;right:2rem}
-  .card-desc{left:1.9rem;bottom:1.9rem;right:calc(1.9rem + 74px)}
-  /* Cover on every card: at 327px wide Krētha's natural-height image is only
-     218px tall and would leave the bottom of a 280px card bare. These are
-     written at two-class specificity so they actually beat the desktop
-     per-card rules rather than losing to them inside the query. */
-  .project-card--kretha .card-img-1,
-  .project-card--sip .card-img-1,
-  .project-card--future .card-img-1{
-    inset:0;width:100%;height:100%;top:0;left:0;object-fit:cover;
-  }
-  .project-card--kretha .card-img-1{object-position:30% 0}
-  .project-card--future .card-img-1{object-position:58% 50%}
-  /* 12px keeps the longest category on one line at 390px. */
-  .card-cat{font-size:12px;letter-spacing:.1em}
-}
-@media(max-width:480px){
-  .hero{padding:48px 20px 44px}
-  .hero-name{font-size:clamp(2.6rem,16vw,104px)}
-  .hero-tagline{font-size:18px}
-  .project-card{height:280px}
-  .card-motif--flower{height:64px}
-  .card-motif--rainbow{height:46px}
-  .card-motif--bloom{height:72px}
-  .project-card--kretha{--motif-w:64px}
-  .project-card--sip{--motif-w:92px}
-  .project-card--future{--motif-w:72px}
-  .card-desc,.project-card--lead .card-desc{font-size:1rem;line-height:1.5}
+  .hero{padding:70px 24px 60px}
 }
 
-::selection{background:var(--lavender);color:var(--ink)}
-:focus-visible{outline:2px solid var(--ultraviolet);outline-offset:3px;border-radius:3px}
+/* ══ PAGE LOADER (see Projects/prompts/prompt-page-loader.md) ══
+   Three intentional exceptions to the rest of this system, scoped to this
+   component only: a full-screen Raspberry ground (beyond the ~15% pop budget),
+   a second fixed element besides the sticky nav, and a 3.52s animation loop. */
+.loader-stage{width:min(64vmin,480px);aspect-ratio:1;overflow:visible}
+.loader-stage g{transform-box:view-box;transform-origin:50% 50%}
 
-/* ══ PAGE TRANSITION (draft) ══════════════════════════
-   Cross-document View Transitions. Chrome/Edge 126+ and Safari 18.2+
-   animate; Firefox falls back to the plain navigation with no JS branch. */
-@view-transition{navigation:auto}
+.page-loader.lifting{transition:transform .4s cubic-bezier(.2,.8,.2,1);transform:translateY(-100%)}
 
-/* Named on the clicked card only — duplicate names in one document
-   abort the whole transition, so all three can never be named at once. */
-.project-card.is-leaving{view-transition-name:case-shell}
-.project-card.is-leaving .card-title-text{view-transition-name:case-title}
+/* shape layers stay at rest (invisible/collapsed) until the loop is explicitly started,
+   so the CSS timeline and the SMIL morph begin on the exact same frame */
+.l-flower-scale,.l-sun,.l-cocoa,.l-bubble{transform:scale(0)}
 
-/* Timing lives in variables so the four transition files cannot drift apart.
-   Custom properties on :root inherit into the ::view-transition pseudo tree.
-   Keep these four values identical across index.html and all three
-   case-study drafts — a mismatch makes the forward and back trips differ. */
-:root{
-  --vt-shell:340ms;   /* card <-> hero panel */
-  --vt-title:340ms;   /* card title <-> hero title */
-  --vt-root:260ms;    /* everything else, crossfaded */
-  --vt-ease:cubic-bezier(0.22,1,0.36,1);
+.page-loader.running .l-flower-rot{animation:loaderFlowerRot 3.52s linear infinite}
+.page-loader.running .l-flower-scale{animation:loaderFlowerScale 3.52s linear infinite}
+.page-loader.running .l-sun{animation:loaderSun 3.52s linear infinite}
+.page-loader.running .l-cocoa{animation:loaderCocoa 3.52s linear infinite}
+.page-loader.running .l-bubble{animation:loaderBubble 3.52s linear infinite}
+
+@keyframes loaderFlowerRot{
+  0%{transform:rotate(-40deg)}
+  25%{transform:rotate(0deg)}
+  34.1%{transform:rotate(0deg)}
+  51.1%{animation-timing-function:cubic-bezier(.77,0,.175,1);transform:rotate(45deg)}
+  100%{transform:rotate(45deg)}
+}
+@keyframes loaderFlowerScale{
+  0%{transform:scale(0)}
+  1.1%{transform:scale(0)}
+  6.8%{animation-timing-function:cubic-bezier(.23,1,.32,1);transform:scale(.5)}
+  25%{transform:scale(1)}
+  27.3%{transform:scale(1)}
+  34.1%{animation-timing-function:cubic-bezier(.77,0,.175,1);transform:scale(.8)}
+  38.6%{transform:scale(.8)}
+  51.1%{animation-timing-function:cubic-bezier(.23,1,.32,1);transform:scale(1)}
+  52.3%{transform:scale(1)}
+  55.7%{animation-timing-function:cubic-bezier(.23,1,.32,1);transform:scale(var(--flood-scale,6))}
+  73.9%{transform:scale(var(--flood-scale,6))}
+  88.1%{animation-timing-function:ease-in;transform:scale(calc(var(--flood-scale,6) * .82))}
+  88.6%{transform:scale(calc(var(--flood-scale,6) * .82))}
+  94.3%{animation-timing-function:ease-in;transform:scale(0)}
+  100%{transform:scale(0)}
+}
+@keyframes loaderSun{
+  0%{transform:scale(0) rotate(0deg)}
+  6.8%{transform:scale(0) rotate(0deg)}
+  20.5%{animation-timing-function:linear;transform:scale(1) rotate(0deg)}
+  71.6%{transform:scale(1) rotate(18deg)}
+  72.7%{animation-timing-function:ease-in;transform:scale(1) rotate(18.5deg)}
+  90.9%{transform:scale(0) rotate(22deg)}
+  100%{transform:scale(0) rotate(22deg)}
+}
+@keyframes loaderCocoa{
+  0%{transform:scale(0) rotate(17deg)}
+  6.8%{transform:scale(0) rotate(17deg)}
+  20.5%{animation-timing-function:cubic-bezier(.77,0,.175,1);transform:scale(1) rotate(5deg)}
+  31.8%{transform:scale(1) rotate(5deg)}
+  69.3%{animation-timing-function:ease-in;transform:scale(1) rotate(-40deg)}
+  71.6%{transform:scale(1) rotate(-45deg)}
+  87.5%{transform:scale(0) rotate(-45deg)}
+  100%{transform:scale(0) rotate(-45deg)}
+}
+@keyframes loaderBubble{
+  0%{transform:scale(0) rotate(0deg)}
+  13.6%{animation-timing-function:cubic-bezier(.23,1,.32,1);transform:scale(0) rotate(0deg)}
+  27.3%{transform:scale(1) rotate(0deg)}
+  31.8%{animation-timing-function:cubic-bezier(.77,0,.175,1);transform:scale(1) rotate(0deg)}
+  69.3%{transform:scale(1) rotate(-38deg)}
+  71.6%{transform:scale(1) rotate(-45deg)}
+  85.2%{animation-timing-function:ease-in;transform:scale(0) rotate(-45deg)}
+  100%{transform:scale(0) rotate(-45deg)}
 }
 
-@media(prefers-reduced-motion:no-preference){
-  ::view-transition-group(case-shell){
-    animation-duration:var(--vt-shell);
-    animation-timing-function:var(--vt-ease);
-  }
-  ::view-transition-group(case-title){
-    animation-duration:var(--vt-title);
-    animation-timing-function:var(--vt-ease);
-  }
-  ::view-transition-group(root){
-    animation-duration:var(--vt-root);
-    animation-timing-function:var(--vt-ease);
-  }
-  /* the page being left holds still; the new one rises over it */
-  ::view-transition-old(root){animation:none}
+@media (prefers-reduced-motion:reduce){
+  .page-loader{display:none!important}
 }
-@media(prefers-reduced-motion:reduce){
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*){animation:none!important}
-}
-
-/* Press feedback: the click has to register before the transition spins up */
-.project-card{transition:transform 140ms ease-out}
-.project-card:active{transform:scale(.985)}
 </style>
 </head>
 <body>
+
+<!-- PAGE LOADER (first child of body, see Projects/prompts/prompt-page-loader.md) -->
+<div class="page-loader" aria-hidden="true">
+  <svg class="loader-stage" viewBox="0 0 720 720" overflow="visible">
+
+    <g class="l-flower-rot">
+      <g class="l-flower-scale">
+        <circle cx="360" cy="245" r="195" fill="var(--butter)"/>
+        <circle cx="360" cy="475" r="195" fill="var(--butter)"/>
+        <circle cx="245" cy="360" r="195" fill="var(--butter)"/>
+        <circle cx="475" cy="360" r="195" fill="var(--butter)"/>
+      </g>
+    </g>
+
+    <g class="l-sun">
+      <path fill="var(--periwinkle)" d="M360.00,98.00 L379.84,209.30 L427.81,106.93 L418.17,219.57 L491.00,133.10 L452.53,239.41 L545.26,174.74 L480.59,267.47 L586.90,229.00 L500.43,301.83 L613.07,292.19 L510.70,340.16 L622.00,360.00 L510.70,379.84 L613.07,427.81 L500.43,418.17 L586.90,491.00 L480.59,452.53 L545.26,545.26 L452.53,480.59 L491.00,586.90 L418.17,500.43 L427.81,613.07 L379.84,510.70 L360.00,622.00 L340.16,510.70 L292.19,613.07 L301.83,500.43 L229.00,586.90 L267.47,480.59 L174.74,545.26 L239.41,452.53 L133.10,491.00 L219.57,418.17 L106.93,427.81 L209.30,379.84 L98.00,360.00 L209.30,340.16 L106.93,292.19 L219.57,301.83 L133.10,229.00 L239.41,267.47 L174.74,174.74 L267.47,239.41 L229.00,133.10 L301.83,219.57 L292.19,106.93 L340.16,209.30 Z"/>
+    </g>
+
+    <g class="l-cocoa">
+      <path fill="var(--cocoa)" d="M596.88,596.88 L360.00,427.00 L123.12,596.88 L293.00,360.00 L123.12,123.12 L360.00,293.00 L596.88,123.12 L427.00,360.00 Z"/>
+    </g>
+
+    <g class="l-bubble">
+      <path id="bubble-path" fill="var(--bubblegum)" d="M360.00,98.00 L461.89,258.11 L622.00,360.00 L461.89,461.89 L360.00,622.00 L258.11,461.89 L98.00,360.00 L258.11,258.11 Z">
+        <animate id="bubble-morph" attributeName="d" begin="indefinite" dur="3.52s" repeatCount="indefinite"
+          keyTimes="0;0.466;0.591;1"
+          values="
+            M360.00,98.00 L461.89,258.11 L622.00,360.00 L461.89,461.89 L360.00,622.00 L258.11,461.89 L98.00,360.00 L258.11,258.11 Z;
+            M360.00,98.00 L461.89,258.11 L622.00,360.00 L461.89,461.89 L360.00,622.00 L258.11,461.89 L98.00,360.00 L258.11,258.11 Z;
+            M360.00,98.00 L434.10,285.90 L622.00,360.00 L434.10,434.10 L360.00,622.00 L285.90,434.10 L98.00,360.00 L285.90,285.90 Z;
+            M360.00,98.00 L434.10,285.90 L622.00,360.00 L434.10,434.10 L360.00,622.00 L285.90,434.10 L98.00,360.00 L285.90,285.90 Z"/>
+      </path>
+    </g>
+
+  </svg>
+</div>
+<script>
+(function(){
+  'use strict';
+  var html = document.documentElement;
+  if (!html.classList.contains('is-loading')) return; // loader not shown this load
+
+  var loader = document.querySelector('.page-loader');
+  var stage  = document.querySelector('.loader-stage');
+  var morph  = document.getElementById('bubble-morph');
+  var loopRef = document.querySelector('.l-sun');
+
+  var LIFT_MS = 400, BEAT_MS = 200, FAILSAFE_MS = 8000;
+  var ready = false, lifted = false, failsafeTimer;
+
+  function updateFloodScale(){
+    var rect = stage.getBoundingClientRect();
+    var stagePx = rect.width || 480;
+    var diag = Math.hypot(window.innerWidth, window.innerHeight);
+    var reach = 312; /* flower's natural outer reach, viewBox units */
+    var scale = ((diag / 2) / (stagePx / 720 * reach)) * 1.15;
+    html.style.setProperty('--flood-scale', scale.toFixed(2));
+  }
+  updateFloodScale();
+  window.addEventListener('resize', updateFloodScale);
+
+  function startLoop(){
+    loader.classList.add('running');
+    if (morph && typeof morph.beginElement === 'function') {
+      try { morph.beginElement(); } catch (e) { /* older WebKit fallback: morph stays static */ }
+    }
+  }
+
+  function liftNow(){
+    if (lifted) return;
+    lifted = true;
+    clearTimeout(failsafeTimer);
+    loader.classList.add('lifting');
+    window.setTimeout(function(){
+      html.classList.remove('is-loading');
+      if (loader.parentNode) loader.parentNode.removeChild(loader);
+      window.setTimeout(function(){
+        html.classList.remove('hero-intro-hold');
+      }, BEAT_MS);
+    }, LIFT_MS);
+  }
+
+  function maybeExit(){
+    if (ready && !lifted) liftNow();
+  }
+
+  Promise.all([
+    new Promise(function(res){
+      if (document.readyState === 'complete') res();
+      else window.addEventListener('load', res, { once: true });
+    }),
+    (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve()
+  ]).then(function(){ ready = true; });
+
+  if (loopRef) {
+    loopRef.addEventListener('animationiteration', maybeExit);
+  }
+  failsafeTimer = window.setTimeout(liftNow, FAILSAFE_MS);
+
+  window.addEventListener('pageshow', function(e){
+    if (e.persisted) {
+      html.classList.remove('is-loading', 'hero-intro-hold');
+      var l = document.querySelector('.page-loader');
+      if (l && l.parentNode) l.parentNode.removeChild(l);
+    }
+  });
+
+  startLoop();
+})();
+</script>
 
 <!-- NAV -->
 <nav class="navbar" id="navbar">
   <div class="nav-inner">
     <a href="#home" class="nav-brand">Swetha Ramachandran</a>
     <div class="nav-links">
-      <a href="work.html" class="nav-link">work</a>
-      <a href="aboutme.html" class="nav-link">about</a>
-      <a href="#" class="nav-link">journal</a>
-      <a href="mailto:swetha.ramachandran17@gmail.com" class="nav-cta">Chat with me</a>
+      <a href="work.html" class="nav-link">Work</a>
+      <a href="aboutme.html" class="nav-link">About</a>
+      <a href="#contact" class="nav-link">Contact</a>
+      <a href="#contact" class="nav-cta hard">Let's talk</a>
     </div>
     <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
       <span></span><span></span><span></span>
@@ -742,6 +798,7 @@ button{cursor:pointer;border:none;background:none;font-family:inherit}
     <a href="Projects/futurescope_Remix.html" class="mobile-nav-sub">FutureScope</a>
     <a href="Projects/sip-scones.html" class="mobile-nav-sub">Sip &amp; Scones</a>
     <a href="aboutme.html" class="mobile-nav-link">About Me</a>
+    <a href="#contact" class="mobile-nav-link">Contact</a>
   </nav>
 </div>
 
@@ -749,174 +806,234 @@ button{cursor:pointer;border:none;background:none;font-family:inherit}
 
 <!-- HERO -->
 <section class="hero" id="home">
+  <div class="hero-grid-bg" aria-hidden="true"></div>
 
-  <p class="hero-eyebrow">UX Design · Visual Storytelling</p>
+  <div class="hero-stack">
+    <div class="hero-back" aria-hidden="true">
+      <div class="hero-back-inner">
+        <p class="hero-back-welcome">Welcome to</p>
+        <p class="hero-back-welcome">Swetha&rsquo;s Portfolio</p>
+      </div>
+    </div>
+    <div class="hero-card">
 
-  <h1 class="hero-name">Swetha<br>Ramachandran</h1>
+      <span class="hero-sticker-badge" aria-hidden="true">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <path id="badgeTextPath" d="M 50,50 m -36,0 a 36,36 0 1,1 72,0" fill="none"/>
+          </defs>
+          <circle cx="50" cy="50" r="45.4" fill="var(--cream)" stroke="var(--raspberry)" stroke-width="1.5"/>
+          <text font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="500" letter-spacing="1" fill="var(--raspberry-ink)">
+            <textPath href="#badgeTextPath" startOffset="50%" text-anchor="middle">OPEN TO WORK</textPath>
+          </text>
+        </svg>
+        <img class="badge-flower" src="hero-figma-assets/flower-wireframe.svg" alt="" loading="lazy" decoding="async">
+      </span>
 
-  <svg class="hero-squig" viewBox="0 0 250 20" fill="none" aria-hidden="true">
-    <path d="M4 13 Q36 4 68 13 Q100 22 132 12 Q162 2 196 12 Q218 18 246 11"
-          stroke="var(--ultraviolet)" stroke-width="3" stroke-linecap="round" fill="none"/>
-  </svg>
+      <span class="hero-sticker-corner hero-sticker-corner--br" aria-hidden="true">
+        <img src="hero-figma-assets/layer2.svg" alt="" loading="lazy" decoding="async">
+      </span>
+      <span class="hero-sticker-corner hero-sticker-corner--bl" aria-hidden="true">
+        <img src="hero-figma-assets/flower-wireframe1.svg" alt="" loading="lazy" decoding="async">
+      </span>
 
-  <p class="hero-tagline">Design rooted in research,<br>refined through craft.</p>
-
-  <a href="#projects" class="hero-cta">View work →</a>
-
+      <div class="hero-photo-wrap">
+        <div class="photo-stack" role="img" aria-label="Swetha Ramachandran, in a slowly crossfading sequence of candid photos">
+          <span class="photo-frame crop" style="--i:0;--iw:112.78%;--ih:105.86%;--il:-11.01%;--it:-5.81%"><img src="hero-figma-assets/stack/stack-01.png" alt="" loading="eager" decoding="async"></span>
+          <span class="photo-frame crop" style="--i:1;--iw:112.78%;--ih:105.86%;--il:-11.01%;--it:-5.81%"><img src="hero-figma-assets/stack/stack-01.png" alt="" loading="lazy" decoding="async"></span>
+          <span class="photo-frame crop" style="--i:2;--iw:100%;--ih:134.45%;--il:0;--it:-31.77%"><img src="hero-figma-assets/stack/stack-02.jpg" alt="" loading="lazy" decoding="async"></span>
+          <span class="photo-frame" style="--i:3"><img src="hero-figma-assets/stack/stack-03.jpg" alt="" loading="lazy" decoding="async"></span>
+          <span class="photo-frame crop" style="--i:4;--iw:100%;--ih:133.73%;--il:0;--it:-8.12%"><img src="hero-figma-assets/stack/stack-04.jpg" alt="" loading="lazy" decoding="async"></span>
+          <span class="photo-frame" style="--i:5"><img src="hero-figma-assets/stack/stack-05.jpg" alt="" loading="lazy" decoding="async"></span>
+          <span class="photo-frame" style="--i:6"><img src="hero-figma-assets/stack/stack-06.jpg" alt="" loading="lazy" decoding="async"></span>
+          <span class="photo-frame crop" style="--i:7;--iw:121.71%;--ih:122.3%;--il:0;--it:-22.03%"><img src="hero-figma-assets/stack/stack-07.jpg" alt="" loading="lazy" decoding="async"></span>
+          <span class="photo-frame" style="--i:8"><img src="hero-figma-assets/stack/stack-08.jpg" alt="" loading="lazy" decoding="async"></span>
+          <span class="photo-frame" style="--i:9"><img src="hero-figma-assets/stack/stack-09.jpg" alt="" loading="lazy" decoding="async"></span>
+        </div>
+      </div>
+      <div class="hero-divider" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <p class="hero-text-title">Research-led B2B Product Designer</p>
+        <p class="hero-text-body">I care about the messy, human side of research and the 8px nobody else notices. I have 5.5 years across B2B SaaS, fintech, and healthcare, plus a growing collection of fonts I'll never use.</p>
+        <p class="hero-text-close">Currently designing a B2B procurement platform for retailers, wholesalers, and manufacturers.</p>
+      </div>
+    </div>
+  </div>
 </section>
 
-<!-- PROJECTS -->
-<section id="projects">
-  <div class="projects">
+<!-- ABOUT -->
+<section class="about">
+  <div class="about-inner" data-animate>
+    <span class="label" style="color:var(--raspberry-ink);display:block;margin-bottom:16px">About me</span>
+    <p class="about-statement" data-scroll-reveal>Hi, I'm Swetha Ramachandran, a UI Designer, UX Researcher, and Graphic Designer who stays curious about how people actually live with the things I design. What means the most to me is hearing that something I built made someone's day a little easier.</p>
+  </div>
+</section>
 
-    <div class="projects-header" data-animate>
-      <div class="projects-header-left">
-        <p class="projects-eyebrow">Selected work</p>
-        <h2 class="projects-heading">Things I've<br>been making</h2>
+<!-- MARQUEE -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span class="marquee-item">UX Research</span>
+    <span class="marquee-item">✦</span>
+    <span class="marquee-item">UI Design</span>
+    <span class="marquee-item">✦</span>
+    <span class="marquee-item">Graphic Design</span>
+    <span class="marquee-item">✦</span>
+    <span class="marquee-item">Visual Storytelling</span>
+    <span class="marquee-item">✦</span>
+    <span class="marquee-item">Prototyping</span>
+    <span class="marquee-item">✦</span>
+    <span class="marquee-item">User Testing</span>
+    <span class="marquee-item">✦</span>
+    <span class="marquee-item">Brand Identity</span>
+    <span class="marquee-item">✦</span>
+    <!-- duplicate for seamless loop -->
+    <span class="marquee-item">UX Research</span>
+    <span class="marquee-item">✦</span>
+    <span class="marquee-item">UI Design</span>
+    <span class="marquee-item">✦</span>
+    <span class="marquee-item">Graphic Design</span>
+    <span class="marquee-item">✦</span>
+    <span class="marquee-item">Visual Storytelling</span>
+    <span class="marquee-item">✦</span>
+    <span class="marquee-item">Prototyping</span>
+    <span class="marquee-item">✦</span>
+    <span class="marquee-item">User Testing</span>
+    <span class="marquee-item">✦</span>
+    <span class="marquee-item">Brand Identity</span>
+    <span class="marquee-item">✦</span>
+  </div>
+</div>
+
+<!-- SELECTED WORK (Figma node 791:1107) -->
+<section class="work" id="projects">
+  <div class="sec-head" data-animate>
+    <span class="label">Selected work</span>
+    <h2 class="sec-title">Things I&rsquo;ve been building, and figuring out</h2>
+  </div>
+
+  <div class="work-grid">
+
+    <!-- Krētha — full-width -->
+    <a class="card card-lead" href="Projects/kretha.html" data-animate>
+      <div class="card-cover">
+        <img src="figma-work-assets/kretha-typographic-cover.jpg" alt="" loading="lazy" decoding="async" width="1600" height="1066">
       </div>
-      <a href="work.html" class="projects-see-all">All projects →</a>
-    </div>
-
-    <div class="projects-grid">
-
-      <!-- Lead card: Krētha, spanning both columns -->
-      <a class="project-card project-card--lead project-card--kretha" href="Projects/kretha.html" data-animate>
-        <div class="card-visuals">
-          <img class="card-img card-img-1" src="card-kretha.jpg" alt="" loading="lazy" decoding="async" width="1600" height="1066">
-          <span class="card-scrim"></span>
+      <div class="card-content">
+        <div class="card-meta"><span>UX strategy, systems design</span><span>2023&ndash;present</span></div>
+        <h3 class="card-title">Designing Trust into B2B Procurement</h3>
+        <p class="card-desc">A global supply chain platform that lets buyers and suppliers discover, negotiate, and transact &mdash; built from the ground up across product design, UX copy, and legal documentation.</p>
+        <div class="card-foot">
+          <div class="card-tags">
+            <span class="mono-tag">Discovery</span>
+            <span class="mono-tag">Wireframes</span>
+            <span class="mono-tag">Component system</span>
+          </div>
+          <span class="card-arrow" aria-hidden="true">&rarr;</span>
         </div>
-        <span class="card-motif card-motif--flower"><svg aria-hidden="true" focusable="false" preserveAspectRatio="none" overflow="visible" style="display: block;" width="86" height="86" viewBox="0 0 86 86" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="flower-wireframe">
-<circle id="petal-top" cx="26.8758" cy="25.7996" r="17.2" fill="#E8835C"/>
-<circle id="petal-bottom" cx="29.0242" cy="60.2" r="17.2" fill="#E8835C"/>
-<circle id="petal-left" cx="63.4246" cy="58.0496" r="17.2" fill="#E8835C"/>
-<circle id="petal-right" cx="61.2742" cy="23.65" r="17.2" fill="#E8835C"/>
-<ellipse id="center-core" cx="44.0754" cy="42.9998" rx="15.05" ry="17.2" fill="#F0F7A0"/>
-</g>
-</svg></span>
-        <p class="card-desc">A B2B SaaS platform redesign for a procurement marketplace, streamlining vendor workflows and elevating the buyer experience through research-driven UX and a refined interface system.</p>
-        <div class="card-footer">
-          <span class="card-name"><span class="card-title-text">Krētha</span></span>
-          <span class="card-cat">B2B SaaS · UI Design · UX Research</span>
-        </div>
-        <span class="card-arrow">&gt;&gt;</span>
-      </a>
+      </div>
+    </a>
 
-      <!-- Sip &amp; Scones -->
-      <a class="project-card project-card--sip" href="Projects/sip-scones.html" data-animate data-delay="80">
-        <div class="card-visuals">
-          <img class="card-img card-img-1" src="card-sip.jpg" alt="" loading="lazy" decoding="async" width="1600" height="907">
-          <span class="card-scrim"></span>
-        </div>
-        <span class="card-motif card-motif--rainbow"><svg aria-hidden="true" focusable="false" preserveAspectRatio="none" overflow="visible" style="display: block;" width="124" height="62" viewBox="0 0 124 62" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="rainbow-wireframe">
-<g id="rainbow-outer">
-<mask id="path-1-inside-1_0_31" fill="white">
-<path d="M30 62C30 57.7977 30.8277 53.6365 32.4359 49.7541C34.044 45.8717 36.4011 42.3441 39.3726 39.3726C42.3441 36.4011 45.8717 34.044 49.7541 32.4359C53.6366 30.8277 57.7977 30 62 30C66.2023 30 70.3635 30.8277 74.2459 32.4359C78.1283 34.044 81.6559 36.4011 84.6274 39.3726C87.5989 42.3441 89.956 45.8717 91.5641 49.7541C93.1723 53.6366 94 57.7977 94 62L86 62C86 58.8483 85.3792 55.7274 84.1731 52.8156C82.967 49.9038 81.1992 47.258 78.9706 45.0294C76.742 42.8008 74.0962 41.033 71.1844 39.8269C68.2726 38.6208 65.1517 38 62 38C58.8483 38 55.7274 38.6208 52.8156 39.8269C49.9038 41.033 47.258 42.8008 45.0294 45.0294C42.8008 47.258 41.033 49.9038 39.8269 52.8156C38.6208 55.7274 38 58.8483 38 62L30 62Z"/>
-</mask>
-<path d="M30 62C30 57.7977 30.8277 53.6365 32.4359 49.7541C34.044 45.8717 36.4011 42.3441 39.3726 39.3726C42.3441 36.4011 45.8717 34.044 49.7541 32.4359C53.6366 30.8277 57.7977 30 62 30C66.2023 30 70.3635 30.8277 74.2459 32.4359C78.1283 34.044 81.6559 36.4011 84.6274 39.3726C87.5989 42.3441 89.956 45.8717 91.5641 49.7541C93.1723 53.6366 94 57.7977 94 62L86 62C86 58.8483 85.3792 55.7274 84.1731 52.8156C82.967 49.9038 81.1992 47.258 78.9706 45.0294C76.742 42.8008 74.0962 41.033 71.1844 39.8269C68.2726 38.6208 65.1517 38 62 38C58.8483 38 55.7274 38.6208 52.8156 39.8269C49.9038 41.033 47.258 42.8008 45.0294 45.0294C42.8008 47.258 41.033 49.9038 39.8269 52.8156C38.6208 55.7274 38 58.8483 38 62L30 62Z" stroke="#E8835C" stroke-width="8" mask="url(#path-1-inside-1_0_31)"/>
-</g>
-<g id="rainbow-outer_2">
-<mask id="path-2-inside-2_0_31" fill="white">
-<path d="M15 62C15 55.8279 16.2157 49.7162 18.5777 44.0139C20.9396 38.3116 24.4016 33.1303 28.766 28.766C33.1303 24.4016 38.3116 20.9396 44.0139 18.5777C49.7162 16.2157 55.8279 15 62 15C68.1721 15 74.2838 16.2157 79.9861 18.5777C85.6884 20.9396 90.8697 24.4016 95.234 28.766C99.5984 33.1303 103.06 38.3116 105.422 44.0139C107.784 49.7162 109 55.8279 109 62L99.6 62C99.6 57.0623 98.6275 52.173 96.7379 47.6111C94.8483 43.0493 92.0787 38.9043 88.5872 35.4128C85.0957 31.9213 80.9507 29.1517 76.3889 27.2621C71.8271 25.3726 66.9377 24.4 62 24.4C57.0623 24.4 52.1729 25.3725 47.6111 27.2621C43.0493 29.1517 38.9043 31.9213 35.4128 35.4128C31.9213 38.9043 29.1517 43.0493 27.2621 47.6111C25.3726 52.1729 24.4 57.0623 24.4 62L15 62Z"/>
-</mask>
-<path d="M15 62C15 55.8279 16.2157 49.7162 18.5777 44.0139C20.9396 38.3116 24.4016 33.1303 28.766 28.766C33.1303 24.4016 38.3116 20.9396 44.0139 18.5777C49.7162 16.2157 55.8279 15 62 15C68.1721 15 74.2838 16.2157 79.9861 18.5777C85.6884 20.9396 90.8697 24.4016 95.234 28.766C99.5984 33.1303 103.06 38.3116 105.422 44.0139C107.784 49.7162 109 55.8279 109 62L99.6 62C99.6 57.0623 98.6275 52.173 96.7379 47.6111C94.8483 43.0493 92.0787 38.9043 88.5872 35.4128C85.0957 31.9213 80.9507 29.1517 76.3889 27.2621C71.8271 25.3726 66.9377 24.4 62 24.4C57.0623 24.4 52.1729 25.3725 47.6111 27.2621C43.0493 29.1517 38.9043 31.9213 35.4128 35.4128C31.9213 38.9043 29.1517 43.0493 27.2621 47.6111C25.3726 52.1729 24.4 57.0623 24.4 62L15 62Z" stroke="#E97EC8" stroke-width="18" mask="url(#path-2-inside-2_0_31)"/>
-</g>
-<g id="rainbow-outer_3">
-<mask id="path-3-inside-3_0_31" fill="white">
-<path d="M0 62C7.11793e-07 53.858 1.60368 45.7958 4.71947 38.2736C7.83526 30.7514 12.4022 23.9166 18.1594 18.1594C23.9166 12.4021 30.7514 7.83526 38.2736 4.71947C45.7958 1.60368 53.8581 -1.06769e-06 62 0C70.142 1.06769e-06 78.2042 1.60368 85.7264 4.71947C93.2486 7.83527 100.083 12.4022 105.841 18.1594C111.598 23.9166 116.165 30.7514 119.281 38.2736C122.396 45.7958 124 53.8581 124 62L114.561 62C114.561 55.0976 113.201 48.2628 110.56 41.8858C107.918 35.5089 104.047 29.7146 99.1662 24.8339C94.2854 19.9531 88.4912 16.0815 82.1142 13.4401C75.7372 10.7987 68.9024 9.43913 62 9.43913C55.0976 9.43913 48.2628 10.7987 41.8858 13.4401C35.5089 16.0815 29.7146 19.9531 24.8339 24.8339C19.9531 29.7146 16.0815 35.5088 13.4401 41.8858C10.7987 48.2628 9.43913 55.0976 9.43913 62L0 62Z"/>
-</mask>
-<path d="M0 62C7.11793e-07 53.858 1.60368 45.7958 4.71947 38.2736C7.83526 30.7514 12.4022 23.9166 18.1594 18.1594C23.9166 12.4021 30.7514 7.83526 38.2736 4.71947C45.7958 1.60368 53.8581 -1.06769e-06 62 0C70.142 1.06769e-06 78.2042 1.60368 85.7264 4.71947C93.2486 7.83527 100.083 12.4022 105.841 18.1594C111.598 23.9166 116.165 30.7514 119.281 38.2736C122.396 45.7958 124 53.8581 124 62L114.561 62C114.561 55.0976 113.201 48.2628 110.56 41.8858C107.918 35.5089 104.047 29.7146 99.1662 24.8339C94.2854 19.9531 88.4912 16.0815 82.1142 13.4401C75.7372 10.7987 68.9024 9.43913 62 9.43913C55.0976 9.43913 48.2628 10.7987 41.8858 13.4401C35.5089 16.0815 29.7146 19.9531 24.8339 24.8339C19.9531 29.7146 16.0815 35.5088 13.4401 41.8858C10.7987 48.2628 9.43913 55.0976 9.43913 62L0 62Z" stroke="#F0F7A0" stroke-width="18" mask="url(#path-3-inside-3_0_31)"/>
-</g>
-<g id="rainbow-inner">
-<mask id="path-4-inside-4_0_31" fill="white">
-<path d="M44.5 62C44.5 59.6362 44.9656 57.2956 45.8702 55.1117C46.7748 52.9278 48.1006 50.9435 49.7721 49.2721C51.4435 47.6006 53.4278 46.2748 55.6117 45.3702C57.7956 44.4656 60.1362 44 62.5 44C64.8638 44 67.2044 44.4656 69.3883 45.3702C71.5722 46.2748 73.5565 47.6006 75.2279 49.2721C76.8994 50.9435 78.2252 52.9278 79.1298 55.1117C80.0344 57.2956 80.5 59.6362 80.5 62L73.3 62C73.3 60.5817 73.0207 59.1773 72.4779 57.867C71.9351 56.5567 71.1396 55.3661 70.1368 54.3632C69.1339 53.3604 67.9433 52.5649 66.633 52.0221C65.3227 51.4794 63.9183 51.2 62.5 51.2C61.0817 51.2 59.6773 51.4793 58.367 52.0221C57.0567 52.5649 55.8661 53.3604 54.8632 54.3632C53.8604 55.3661 53.0649 56.5567 52.5221 57.867C51.9794 59.1773 51.7 60.5817 51.7 62L44.5 62Z"/>
-</mask>
-<path d="M44.5 62C44.5 59.6362 44.9656 57.2956 45.8702 55.1117C46.7748 52.9278 48.1006 50.9435 49.7721 49.2721C51.4435 47.6006 53.4278 46.2748 55.6117 45.3702C57.7956 44.4656 60.1362 44 62.5 44C64.8638 44 67.2044 44.4656 69.3883 45.3702C71.5722 46.2748 73.5565 47.6006 75.2279 49.2721C76.8994 50.9435 78.2252 52.9278 79.1298 55.1117C80.0344 57.2956 80.5 59.6362 80.5 62L73.3 62C73.3 60.5817 73.0207 59.1773 72.4779 57.867C71.9351 56.5567 71.1396 55.3661 70.1368 54.3632C69.1339 53.3604 67.9433 52.5649 66.633 52.0221C65.3227 51.4794 63.9183 51.2 62.5 51.2C61.0817 51.2 59.6773 51.4793 58.367 52.0221C57.0567 52.5649 55.8661 53.3604 54.8632 54.3632C53.8604 55.3661 53.0649 56.5567 52.5221 57.867C51.9794 59.1773 51.7 60.5817 51.7 62L44.5 62Z" stroke="#630F49" stroke-width="8" mask="url(#path-4-inside-4_0_31)"/>
-</g>
-<g id="rainbow-inner_2">
-<mask id="path-5-inside-5_0_31" fill="white">
-<path d="M44.5 62C44.5 59.6362 44.9656 57.2956 45.8702 55.1117C46.7748 52.9278 48.1006 50.9435 49.7721 49.2721C51.4435 47.6006 53.4278 46.2748 55.6117 45.3702C57.7956 44.4656 60.1362 44 62.5 44C64.8638 44 67.2044 44.4656 69.3883 45.3702C71.5722 46.2748 73.5565 47.6006 75.2279 49.2721C76.8994 50.9435 78.2252 52.9278 79.1298 55.1117C80.0344 57.2956 80.5 59.6362 80.5 62L73.3 62C73.3 60.5817 73.0207 59.1773 72.4779 57.867C71.9351 56.5567 71.1396 55.3661 70.1368 54.3632C69.1339 53.3604 67.9433 52.5649 66.633 52.0221C65.3227 51.4794 63.9183 51.2 62.5 51.2C61.0817 51.2 59.6773 51.4793 58.367 52.0221C57.0567 52.5649 55.8661 53.3604 54.8632 54.3632C53.8604 55.3661 53.0649 56.5567 52.5221 57.867C51.9794 59.1773 51.7 60.5817 51.7 62L44.5 62Z"/>
-</mask>
-<path d="M44.5 62C44.5 59.6362 44.9656 57.2956 45.8702 55.1117C46.7748 52.9278 48.1006 50.9435 49.7721 49.2721C51.4435 47.6006 53.4278 46.2748 55.6117 45.3702C57.7956 44.4656 60.1362 44 62.5 44C64.8638 44 67.2044 44.4656 69.3883 45.3702C71.5722 46.2748 73.5565 47.6006 75.2279 49.2721C76.8994 50.9435 78.2252 52.9278 79.1298 55.1117C80.0344 57.2956 80.5 59.6362 80.5 62L73.3 62C73.3 60.5817 73.0207 59.1773 72.4779 57.867C71.9351 56.5567 71.1396 55.3661 70.1368 54.3632C69.1339 53.3604 67.9433 52.5649 66.633 52.0221C65.3227 51.4794 63.9183 51.2 62.5 51.2C61.0817 51.2 59.6773 51.4793 58.367 52.0221C57.0567 52.5649 55.8661 53.3604 54.8632 54.3632C53.8604 55.3661 53.0649 56.5567 52.5221 57.867C51.9794 59.1773 51.7 60.5817 51.7 62L44.5 62Z" stroke="#630F49" stroke-width="8" mask="url(#path-5-inside-5_0_31)"/>
-</g>
-<g id="rainbow-inner_3">
-<mask id="path-6-inside-6_0_31" fill="white">
-<path d="M44.5 62C44.5 59.6362 44.9656 57.2956 45.8702 55.1117C46.7748 52.9278 48.1006 50.9435 49.7721 49.2721C51.4435 47.6006 53.4278 46.2748 55.6117 45.3702C57.7956 44.4656 60.1362 44 62.5 44C64.8638 44 67.2044 44.4656 69.3883 45.3702C71.5722 46.2748 73.5565 47.6006 75.2279 49.2721C76.8994 50.9435 78.2252 52.9278 79.1298 55.1117C80.0344 57.2956 80.5 59.6362 80.5 62L73.3 62C73.3 60.5817 73.0207 59.1773 72.4779 57.867C71.9351 56.5567 71.1396 55.3661 70.1368 54.3632C69.1339 53.3604 67.9433 52.5649 66.633 52.0221C65.3227 51.4794 63.9183 51.2 62.5 51.2C61.0817 51.2 59.6773 51.4793 58.367 52.0221C57.0567 52.5649 55.8661 53.3604 54.8632 54.3632C53.8604 55.3661 53.0649 56.5567 52.5221 57.867C51.9794 59.1773 51.7 60.5817 51.7 62L44.5 62Z"/>
-</mask>
-<path d="M44.5 62C44.5 59.6362 44.9656 57.2956 45.8702 55.1117C46.7748 52.9278 48.1006 50.9435 49.7721 49.2721C51.4435 47.6006 53.4278 46.2748 55.6117 45.3702C57.7956 44.4656 60.1362 44 62.5 44C64.8638 44 67.2044 44.4656 69.3883 45.3702C71.5722 46.2748 73.5565 47.6006 75.2279 49.2721C76.8994 50.9435 78.2252 52.9278 79.1298 55.1117C80.0344 57.2956 80.5 59.6362 80.5 62L73.3 62C73.3 60.5817 73.0207 59.1773 72.4779 57.867C71.9351 56.5567 71.1396 55.3661 70.1368 54.3632C69.1339 53.3604 67.9433 52.5649 66.633 52.0221C65.3227 51.4794 63.9183 51.2 62.5 51.2C61.0817 51.2 59.6773 51.4793 58.367 52.0221C57.0567 52.5649 55.8661 53.3604 54.8632 54.3632C53.8604 55.3661 53.0649 56.5567 52.5221 57.867C51.9794 59.1773 51.7 60.5817 51.7 62L44.5 62Z" stroke="#F4BAE2" stroke-width="8" mask="url(#path-6-inside-6_0_31)"/>
-</g>
-</g>
-</svg></span>
-        <p class="card-desc">A mobile UX design for a cozy café ordering app, crafted around delightful micro-interactions, warm visual hierarchy, and an intuitive flow from browse to checkout.</p>
-        <div class="card-footer">
-          <span class="card-name"><span class="card-title-text">Sip &amp; Scones</span></span>
-          <span class="card-cat">Service Design · UI/UX Design</span>
-        </div>
-        <span class="card-arrow">&gt;&gt;</span>
-      </a>
-
+    <div class="work-row">
       <!-- FutureScope -->
-      <a class="project-card project-card--future" href="Projects/futurescope_Remix.html" data-animate data-delay="160">
-        <div class="card-visuals">
-          <img class="card-img card-img-1" src="card-future.jpg" alt="" loading="lazy" decoding="async" width="1400" height="940">
-          <span class="card-scrim"></span>
+      <a class="card" href="Projects/futurescope_Remix.html" data-animate data-delay="80">
+        <div class="card-meta"><span>UX Researcher. Service Designer</span><span>2023</span></div>
+        <div class="card-visual">
+          <img src="figma-work-assets/motion-card.jpg" alt="" loading="lazy" decoding="async" width="1600" height="933">
         </div>
-        <span class="card-motif card-motif--bloom"><svg aria-hidden="true" focusable="false" preserveAspectRatio="none" overflow="visible" style="display: block;" width="98" height="98" viewBox="0 0 98 98" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Group">
-<path id="Vector" d="M49 0.5C75.7858 0.5 97.5 22.2142 97.5 49C97.5 75.7858 75.7858 97.5 49 97.5C22.2142 97.5 0.5 75.7858 0.5 49C0.5 22.2142 22.2142 0.5 49 0.5Z" fill="#F0F7A0" stroke="#D2DC70"/>
-<g id="Group_2">
-<path id="Vector_2" d="M59.2792 77.1945C61.8982 84.0484 57.3897 91.6413 50.1152 92.3947H50.1142C49.7219 92.436 49.3182 92.4562 48.914 92.4562H48.5097C40.8529 92.1878 35.8159 84.2857 38.6113 77.1213L49.0341 50.4103L59.2792 77.1945Z" fill="#E97EC8" stroke="#C95BA7"/>
-<path id="Vector_3" d="M78.5667 54.2236V54.2246C85.802 55.3839 90.1234 63.0793 87.1448 69.7549C86.9768 70.1224 86.8008 70.474 86.596 70.8223C86.5568 70.8845 86.5204 70.9451 86.4886 70.999C86.4528 71.0595 86.4216 71.1118 86.389 71.1631L86.387 71.167C82.3317 77.6574 72.9651 78.0743 68.1614 72.0703L68.1604 72.0693L50.263 49.71L78.5667 54.2236Z" fill="#E97EC8" stroke="#C95BA7"/>
-<path id="Vector_4" d="M68.299 26.0082C72.9163 20.3143 81.7561 20.4203 86.0383 26.3422C86.2679 26.666 86.4863 26.9987 86.6935 27.351L86.6974 27.3588L86.7023 27.3656C86.7651 27.4642 86.813 27.5611 86.8879 27.6986V27.6996C90.4889 34.458 86.1592 42.7773 78.5597 43.9369L50.2365 48.266L68.299 26.0082Z" fill="#E97EC8" stroke="#C95BA7"/>
-<path id="Vector_5" d="M49.0976 5.54364H49.5009L49.8583 5.56122C57.3135 6.05843 62.151 13.8262 59.3993 20.8786L48.9755 47.5886L38.7314 20.8063C36.112 13.9524 40.6208 6.35971 47.8954 5.60614H47.8964C48.2889 5.56483 48.6933 5.54364 49.0976 5.54364Z" fill="#E97EC8" stroke="#C95BA7"/>
-<path id="Vector_6" d="M11.6134 26.8334C15.6688 20.3428 25.0354 19.9256 29.839 25.9301L47.7364 48.2895L19.4327 43.7758C12.1972 42.6164 7.87506 34.9194 10.8546 28.2436L10.8556 28.2445C11.0211 27.8824 11.1936 27.536 11.3946 27.1928C11.4376 27.1254 11.4774 27.0587 11.5118 27.0004C11.5474 26.9401 11.5779 26.8875 11.6105 26.8363L11.6134 26.8334Z" fill="#E97EC8" stroke="#C95BA7"/>
-<path id="Vector_7" d="M29.7112 71.9914C25.0945 77.6846 16.2566 77.58 11.9739 71.6604H11.9748C11.7444 71.3357 11.5254 71.002 11.3176 70.6487L11.3127 70.6418L11.3078 70.634L11.1203 70.2961C7.52334 63.5386 11.8528 55.2223 19.4504 54.0627H19.4514L47.7737 49.7327L29.7112 71.9914Z" fill="#E97EC8" stroke="#C95BA7"/>
-</g>
-</g>
-</svg></span>
-        <p class="card-desc">A bold brand identity for a futurist consulting firm, building a visual language that bridges ambitious strategy with human imagination.</p>
-        <div class="card-footer">
-          <span class="card-name"><span class="card-title-text">FutureScope</span></span>
-          <span class="card-cat">System Design · UX Design</span>
+        <div class="card-content card-content--inset">
+          <h3 class="card-title">Service Design for Retirement Planning</h3>
+          <p class="card-desc">A hypothetical digital service for <strong>Prosper (formerly ForMore)</strong> that simplifies retirement planning through a lifestyle quiz, expert consultation, and horoscope-style progress tracking &mdash; making financial futures feel personal, imaginable, and worth planning for.</p>
+          <div class="card-foot">
+            <div class="card-tags">
+              <span class="mono-tag">Interviews</span>
+              <span class="mono-tag">Journey map</span>
+              <span class="mono-tag">Prototyping</span>
+            </div>
+            <span class="card-arrow" aria-hidden="true">&rarr;</span>
+          </div>
         </div>
-        <span class="card-arrow">&gt;&gt;</span>
       </a>
 
+      <!-- Sip & Scones -->
+      <a class="card" href="Projects/sip-scones.html" data-animate data-delay="160">
+        <div class="card-meta"><span>UX Research. Prototyping. Low code</span><span>2023</span></div>
+        <div class="card-visual card-visual--framed">
+          <img src="figma-work-assets/sip-scones-mobile-ordering.png" alt="" loading="lazy" decoding="async" width="900" height="820">
+        </div>
+        <div class="card-content">
+          <h3 class="card-title">A Low Code UX Journey in Customisable Dining</h3>
+          <p class="card-desc card-desc--ink">A tablet ordering system that keeps the ritual of afternoon tea intact. Diners customise a three-tiered tea tray, pair drinks, and track loyalty through a visual reward system.</p>
+          <div class="card-foot">
+            <div class="card-tags">
+              <span class="mono-tag">Service design</span>
+              <span class="mono-tag">Tablet ordering</span>
+              <span class="mono-tag">Prototyping</span>
+            </div>
+            <span class="card-arrow" aria-hidden="true">&rarr;</span>
+          </div>
+        </div>
+      </a>
     </div>
+
   </div>
 </section>
 
 </main>
 
-<!-- OFF THE CLOCK -->
-<section class="otc">
-  <div class="otc-inner">
-  <div class="otc-photo">
-    <span class="otc-photo-label">[ casual portrait ]</span>
-  </div>
-  <div class="otc-story">
-    <p class="otc-eyebrow">Off the clock</p>
-    <h2 class="otc-heading">When I'm not designing,<br>I'm usually making something else.</h2>
-    <p class="otc-body">Film photography, slow mornings with too much coffee, collecting fonts I'll never use, rewatching Studio Ghibli. That's pretty much me. I believe the best design comes from people who stay curious about everything, not just screens.</p>
-  </div>
+<!-- EXPERTISE (Figma node 843:153) -->
+<section class="expertise" id="contact">
+  <div class="expertise-wrap">
+    <div class="expertise-head" data-animate>
+      <h2 class="expertise-title">What I&rsquo;m good at</h2>
+      <p class="expertise-blurb">From research and flows to systems and launch.</p>
+    </div>
+    <div class="expertise-panel" data-animate data-delay="80">
+      <div class="expertise-tabs" role="tablist" aria-label="Areas of expertise">
+        <button class="expertise-tab" type="button" role="tab" data-tab="product" aria-pressed="true">Product</button>
+        <button class="expertise-tab" type="button" role="tab" data-tab="systems" aria-pressed="false">Systems</button>
+        <button class="expertise-tab" type="button" role="tab" data-tab="last-mile" aria-pressed="false">The Last Mile</button>
+      </div>
+      <p class="expertise-desc" role="tabpanel" aria-live="polite">Turning messy workflows into flows people can finish. Every decision traces back to research.</p>
+    </div>
   </div>
 </section>
 
-<!-- FOOTER (contact + sign-off merged) -->
+<!-- FOOTER (Figma node 791:1229) -->
 <footer class="footer">
-  <div class="footer-inner">
-    <p class="ct-eye">Let's work together</p>
-    <h2 class="ct-title">Let's make<br>something <em>great.</em></h2>
-    <p class="ct-sub">Open to freelance projects, full-time roles, and interesting collaborations.</p>
-    <div class="ct-btns">
-      <a class="cb-dark" href="mailto:swetha.ramachandran17@gmail.com">Email me</a>
-      <a class="cb-light" href="https://www.linkedin.com/in/swetharux" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-      <a class="cb-light" href="Swetha-Ramachandran-Resume.pdf" download target="_blank" rel="noopener">Resume ↓</a>
-    </div>
-    <div class="footer-meta">
-      <p class="footer-copyright">© 2026 · made with paper &amp; ink</p>
-    </div>
+  <div class="footer-canvas-wrap">
+  <div class="footer-canvas">
+    <h2 class="ft-title">Let&rsquo;s make something <span class="ft-accent">great.</span></h2>
+
+    <nav class="ft-links" aria-label="Footer">
+      <div class="ft-col">
+        <span class="ft-col-label">Elsewhere</span>
+        <a href="https://www.linkedin.com/in/swetharux" target="_blank" rel="noopener noreferrer">Linkedin</a>
+        <a href="Swetha-Ramachandran-Resume.pdf" download target="_blank" rel="noopener">Resume</a>
+      </div>
+      <div class="ft-col">
+        <span class="ft-col-label">Site</span>
+        <a href="work.html">Work</a>
+        <a href="aboutme.html">About Me</a>
+      </div>
+    </nav>
+
+    <a class="ft-email" href="mailto:swetha.ramachandran17@gmail.com">
+      <img src="footer-figma-assets/untitled-artwork-10.png" alt="" loading="lazy" decoding="async">
+      <span>Email Me</span>
+    </a>
+
+    <svg class="ft-round-sticker" viewBox="0 0 222.263 222.263" aria-hidden="true">
+      <defs>
+        <path id="ft-round-path" d="M 111.13,24.63 a 86.5,86.5 0 1 1 -0.01,0 z"/>
+      </defs>
+      <circle cx="111.13" cy="111.13" r="86.5" fill="#FCF0F4" stroke="#ED4175" stroke-width="3"/>
+      <image href="footer-figma-assets/ellipse802.png" x="47.63" y="47.13" width="127" height="127"/>
+      <text class="ft-round-text"><textPath href="#ft-round-path" startOffset="4%">Thanks for&#160;&#160;scrolling!</textPath></text>
+    </svg>
+
+    <div class="footer-rule"></div>
+    <p class="footer-wordmark" aria-hidden="true">Swetha Ramachandran</p>
+  </div>
   </div>
 </footer>
 
@@ -924,7 +1041,6 @@ button{cursor:pointer;border:none;background:none;font-family:inherit}
 (function(){
   'use strict';
 
-  /* ── Hamburger / mobile menu ── */
   const hamburger  = document.getElementById('hamburger');
   const mobileMenu = document.getElementById('mobileMenu');
   const mobileClose= document.getElementById('mobileClose');
@@ -948,7 +1064,6 @@ button{cursor:pointer;border:none;background:none;font-family:inherit}
   mobileMenu.querySelectorAll('a').forEach(l=>l.addEventListener('click',closeMenu));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mobileMenu.classList.contains('open'))closeMenu()});
 
-  /* ── Scroll-triggered animations ── */
   const animEls = document.querySelectorAll('[data-animate]');
   if('IntersectionObserver' in window){
     const io = new IntersectionObserver(entries=>{
@@ -965,42 +1080,192 @@ button{cursor:pointer;border:none;background:none;font-family:inherit}
     animEls.forEach(el=>el.classList.add('is-visible'));
   }
 
-  /* ── Page transition: name only the card being left ── */
-  if(CSS.supports('view-transition-name','none')){
-    const cards=[...document.querySelectorAll('.project-card')];
-    const byHref=new Map(cards.map(c=>[c.href,c]));
-    const KEY='vt-leaving-card';
+})();
+</script>
 
-    const mark=card=>{
-      cards.forEach(c=>c.classList.remove('is-leaving'));
-      if(card)card.classList.add('is-leaving');
-      try{card?sessionStorage.setItem(KEY,card.href):sessionStorage.removeItem(KEY)}catch(e){}
-    };
+<!-- Expertise tabs (Figma node 843:153) -->
+<script>
+(function(){
+  'use strict';
 
-    /* Delegated, so the hamburger menu's project links count too — anything
-       heading to a case study names its matching card before the navigation
-       commits. A link elsewhere clears the name instead of leaving it stale. */
-    const onLeave=e=>{
-      const a=e.target.closest&&e.target.closest('a[href]');
-      if(!a)return;
-      mark(byHref.get(a.href)||null);
-    };
-    document.addEventListener('pointerdown',onLeave);
-    /* keyboard activation never fires pointerdown */
-    document.addEventListener('keydown',e=>{if(e.key==='Enter')onLeave(e)});
+  const DESCRIPTIONS = {
+    'product':    'Turning messy workflows into flows people can finish. Every decision traces back to research.',
+    'systems':    'Tokens, components and rules that keep a product consistent as it grows. I build them to hold up in code.',
+    'last-mile':  'UX copy, legal docs, app store listings, front-end builds. The work between a finished design and a live product.'
+  };
 
-    /* Coming back (link or browser back): re-name the card we actually came
-       from, so the hero shrinks into the right one. The navigation entry is
-       authoritative; sessionStorage is only a fallback for engines without it. */
-    window.addEventListener('pagereveal',e=>{
-      if(!e.viewTransition){mark(null);return}
-      let from=null;
-      try{from=navigation.activation.from.url}catch(err){}
-      if(!from){try{from=sessionStorage.getItem(KEY)}catch(err){}}
-      mark((from&&byHref.get(from))||null);
-      /* the grid should be whole again once the transition settles */
-      e.viewTransition.finished.finally(()=>mark(null));
+  const tabs = document.querySelectorAll('.expertise-tab');
+  const desc = document.querySelector('.expertise-desc');
+  if(!tabs.length || !desc) return;
+
+  tabs.forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      tabs.forEach(t=>t.setAttribute('aria-pressed', t===tab ? 'true' : 'false'));
+      desc.textContent = DESCRIPTIONS[tab.dataset.tab] || '';
     });
+  });
+})();
+</script>
+
+<!-- Footer scale-to-fit: keeps the Figma-exact 1864x819 canvas proportional on any viewport -->
+<script>
+(function(){
+  'use strict';
+  const CANVAS_WIDTH = 1864;
+  const wrap = document.querySelector('.footer-canvas-wrap');
+  const canvas = document.querySelector('.footer-canvas');
+  if(!wrap || !canvas) return;
+
+  function updateScale(){
+    const scale = wrap.getBoundingClientRect().width / CANVAS_WIDTH;
+    canvas.style.setProperty('--footer-scale', scale);
+  }
+  updateScale();
+  window.addEventListener('resize', updateScale);
+})();
+</script>
+
+<!-- Scroll-linked text reveal: see Projects/prompts/prompt-scroll-text-reveal.md -->
+<script>
+(function(){
+  'use strict';
+
+  // ── tunable constants ──────────────────────────────────────────
+  const PROGRESS_START_VH = 0.85;  // progress 0 when the element's top edge reaches this fraction of viewport height
+  const PROGRESS_END_VH   = 0.86;  // progress 1 when the element's bottom edge reaches this fraction of viewport height
+  const DIM               = 0.35;  // faded opacity
+  const SOFT_EDGE_CHARS   = 3;     // W — soft-edge width, in characters
+  const SMOOTH_FACTOR     = 0.24;  // fraction of the target/displayed gap closed per 1/60s frame
+  const STOP_EPSILON      = 0.001; // below this gap, snap to target and let the rAF loop idle
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const targets = document.querySelectorAll('[data-scroll-reveal]');
+  if(!targets.length || prefersReduced) return;
+
+  const registry = [];
+  let rafId = null;
+
+  function splitWordChars(text, into){
+    // one span per word (nowrap), one span per character inside it; spaces stay plain text
+    text.split(/( +)/).forEach(chunk=>{
+      if(chunk==='') return;
+      if(/^ +$/.test(chunk)){ into.appendChild(document.createTextNode(chunk)); return; }
+      const word = document.createElement('span');
+      word.style.whiteSpace = 'nowrap';
+      for(const ch of chunk){
+        const charEl = document.createElement('span');
+        charEl.className = 'sr-char';
+        charEl.style.opacity = DIM;
+        charEl.textContent = ch;
+        word.appendChild(charEl);
+      }
+      into.appendChild(word);
+    });
+  }
+
+  function splitInto(source, into){
+    // walk child nodes, splitting text and recreating inline elements (em/strong/a/etc.) in place
+    source.childNodes.forEach(child=>{
+      if(child.nodeType===Node.TEXT_NODE){
+        splitWordChars(child.textContent, into);
+      } else if(child.nodeType===Node.ELEMENT_NODE){
+        const clone = document.createElement(child.tagName);
+        for(const attr of child.attributes) clone.setAttribute(attr.name, attr.value);
+        splitInto(child, clone);
+        into.appendChild(clone);
+      }
+    });
+  }
+
+  function measure(state){
+    const rect = state.el.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const startTop   = vh*PROGRESS_START_VH;
+    const endBottom  = vh*PROGRESS_END_VH;
+    const denom = (startTop - endBottom + rect.height) || 1;
+    let p = (startTop - rect.top) / denom;
+    state.target = Math.min(1, Math.max(0, p));
+    ensureRaf();
+  }
+
+  function applyOpacities(state){
+    const fillPos = state.displayed * (state.n + SOFT_EDGE_CHARS);
+    for(let i=0;i<state.n;i++){
+      let local = (fillPos - i) / SOFT_EDGE_CHARS;
+      local = Math.min(1, Math.max(0, local));
+      const o = DIM + (1-DIM)*local;
+      if(state.last[i]!==o){ state.chars[i].style.opacity=o; state.last[i]=o; }
+    }
+  }
+
+  function ensureRaf(){
+    if(rafId!=null) return;
+    let lastTs = null;
+    function frame(ts){
+      if(lastTs==null) lastTs = ts;
+      const dt = (ts-lastTs)/(1000/60); // normalise to 60Hz-equivalent frames
+      lastTs = ts;
+      let anyActive = false;
+      registry.forEach(state=>{
+        if(!state.active) return;
+        const gap = state.target - state.displayed;
+        if(Math.abs(gap) > STOP_EPSILON){
+          const factor = 1 - Math.pow(1-SMOOTH_FACTOR, dt);
+          state.displayed += gap*factor;
+          anyActive = true;
+        } else if(state.displayed!==state.target){
+          state.displayed = state.target;
+        }
+        applyOpacities(state);
+      });
+      rafId = anyActive ? requestAnimationFrame(frame) : null;
+    }
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function setup(el){
+    const originalText = el.textContent;
+
+    const visible = document.createElement('span');
+    visible.setAttribute('aria-hidden','true');
+    splitInto(el, visible);
+
+    const hidden = document.createElement('span');
+    hidden.className = 'visually-hidden';
+    hidden.textContent = originalText;
+
+    el.innerHTML = '';
+    el.appendChild(visible);
+    el.appendChild(hidden);
+    el.classList.add('scroll-reveal-ready');
+
+    const chars = Array.prototype.slice.call(visible.querySelectorAll('.sr-char'));
+    const state = { el:el, chars:chars, n:chars.length, target:0, displayed:0, last:new Array(chars.length).fill(DIM), active:false };
+    registry.push(state);
+    return state;
+  }
+
+  const byEl = new Map();
+  targets.forEach(el=>{ byEl.set(el, setup(el)); });
+
+  function onScrollOrResize(){
+    registry.forEach(state=>{ if(state.active) measure(state); });
+  }
+  window.addEventListener('scroll', onScrollOrResize, { passive:true });
+  window.addEventListener('resize', onScrollOrResize);
+
+  if('IntersectionObserver' in window){
+    const io = new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        const state = byEl.get(entry.target);
+        if(!state) return;
+        state.active = entry.isIntersecting;
+        if(state.active) measure(state);
+      });
+    }, { rootMargin:'20% 0px 20% 0px' });
+    targets.forEach(el=>io.observe(el));
+  } else {
+    registry.forEach(state=>{ state.active = true; measure(state); });
   }
 
 })();

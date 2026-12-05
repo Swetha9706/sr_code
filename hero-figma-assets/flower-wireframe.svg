@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="flower-wireframe">
+<circle id="petal-top" cx="13.7511" cy="13.1998" r="8.8" fill="#FF90D5"/>
+<circle id="petal-bottom" cx="14.8489" cy="30.8" r="8.8" fill="#FF90D5"/>
+<circle id="petal-left" cx="32.4504" cy="29.6999" r="8.8" fill="#FF90D5"/>
+<circle id="petal-right" cx="31.3489" cy="12.0999" r="8.8" fill="#FF90D5"/>
+<ellipse id="center-core" cx="22.5496" cy="21.9997" rx="7.7" ry="8.8" fill="#FCEA87"/>
+</g>
+</svg>

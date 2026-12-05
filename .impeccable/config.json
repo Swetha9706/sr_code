@@ -91,7 +91,7 @@
         "rule": "low-contrast",
         "value": "*",
         "files": [
-          "index-restructured.html"
+          "index.html"
         ],
         "createdAt": "2026-10-31T11:48:59.530Z",
         "reason": "Raspberry Londrina footer wordmark on Cocoa, 100-320px display text per repo-docs/DESIGN_new.md footer spec ('giant Raspberry Londrina swetha'); only needs 3:1 at this size (WCAG large-text), actual ratio 3.9:1 clears it — detector applied the 4.5:1 body threshold"
@@ -100,7 +100,7 @@
         "rule": "design-system-font",
         "value": "*",
         "files": [
-          "index-restructured.html"
+          "index.html"
         ],
         "createdAt": "2026-10-31T11:48:59.547Z",
         "reason": "Draft implements repo-docs/DESIGN_new.md (Moodboard v3: Londrina Solid/Bricolage Grotesque/JetBrains Mono), which explicitly replaces the live DESIGN.md (3a) type system per user request; not yet promoted to root DESIGN.md pending review"
@@ -109,7 +109,7 @@
         "rule": "design-system-color",
         "value": "*",
         "files": [
-          "index-restructured.html"
+          "index.html"
         ],
         "createdAt": "2026-10-31T11:48:59.560Z",
         "reason": "Draft implements repo-docs/DESIGN_new.md (Moodboard v3) palette, which explicitly replaces the live DESIGN.md (3a) colors per user request; not yet promoted to root DESIGN.md pending review"
@@ -118,7 +118,7 @@
         "rule": "design-system-font-size",
         "value": "*",
         "files": [
-          "index-restructured.html"
+          "index.html"
         ],
         "createdAt": "2026-10-31T11:48:59.574Z",
         "reason": "Draft implements repo-docs/DESIGN_new.md (Moodboard v3) type ramp (Londrina display, Bricolage scale), which replaces the live DESIGN.md (3a) ramp; not yet promoted to root DESIGN.md pending review"
@@ -127,7 +127,7 @@
         "rule": "design-system-radius",
         "value": "*",
         "files": [
-          "index-restructured.html"
+          "index.html"
         ],
         "createdAt": "2026-10-31T11:48:59.587Z",
         "reason": "Draft implements repo-docs/DESIGN_new.md (Moodboard v3) radius scale (10/14/20/28/pill), which differs from the live DESIGN.md (3a) scale; not yet promoted to root DESIGN.md pending review"
@@ -136,7 +136,7 @@
         "rule": "cream-palette",
         "value": "*",
         "files": [
-          "index-restructured.html"
+          "index.html"
         ],
         "createdAt": "2026-10-31T11:48:59.599Z",
         "reason": "Ivory #FDFCEF is the committed Moodboard v3 page ground per repo-docs/DESIGN_new.md ('stands in for white'), not a reflexive default — same rationale applies to Blush #FCF0F4 nav/surfaces"
@@ -145,10 +145,37 @@
         "rule": "codex-grid-background",
         "value": "*",
         "files": [
-          "index-restructured.html"
+          "index.html"
         ],
         "createdAt": "2026-10-31T11:48:59.612Z",
         "reason": "Raspberry square grid behind hero is an explicit repo-docs/DESIGN_new.md spec value (rgba(237,65,117,.12), 24px/40px cells), not a generic reflex grid"
+      },
+      {
+        "rule": "overused-font",
+        "value": "fraunces",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-20T11:11:45.584Z",
+        "reason": "Scoped, intentional use per repo-docs/DESIGN_new.md: Fraunces italic is restricted to the homepage hero card only, not the page's primary font. Documented design-system decision, not an unconsidered default."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-20T11:11:45.598Z",
+        "reason": "about/contact sections use padding:clamp(64px,8vw,112px) 44px — well above the 8-16px floor; detector appears not to resolve clamp() and reads it as zero inset."
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-20T11:11:45.612Z",
+        "reason": "Scrolling skill-name marquee is an explicit, spec'd component in repo-docs/DESIGN_new.md and Projects/prompts/homepage-build-prompt.md ('scrolling slowly... stops under prefers-reduced-motion'), which the page implements."
       }
     ]
   }
