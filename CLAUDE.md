@@ -24,10 +24,10 @@ This is a static HTML/CSS website with no build steps or dependencies.
 The site is a simple multi-page static site built with plain HTML and CSS. No JavaScript framework or build tool is used.
 
 **Core pages** (all in the repository root):
-- `index.html` – Home page
-- `aboutme.html` – About Me page
-- `work.html` – Project grid overview
-- `swethafullportfolio.html` – Full portfolio view
+- `index.html` – Home page (Moodboard v3 design system — see "Which design system applies" below)
+- `aboutme.html` – About Me page (3a pastel design system)
+- `work.html` – Project grid overview (3a pastel design system)
+- `swethafullportfolio.html` – Full portfolio view (3a pastel design system)
 
 **Project case studies** (located in `/Projects/`):
 - `kretha.html` – Krētha case study
@@ -77,9 +77,61 @@ Avoid generic, "AI slop" design. Make creative, distinctive frontends that surpr
 
 Interpret creatively and make unexpected choices that feel genuinely designed for this specific portfolio context. Vary fonts, textures, and aesthetics within a light overall palette — think outside the box.
 
+## Which design system applies
+
+This portfolio is mid-migration between two design systems. Check which page you're touching before following either section below:
+
+| Pages | System |
+|---|---|
+| `index.html` | **Moodboard v3** (see below) — migrated 2026-12-05 |
+| `aboutme.html`, `work.html`, `swethafullportfolio.html`, `Projects/*.html` | **3a Warm Editorial-Minimalist, pastel** (see below) — not yet migrated |
+
+Both systems share the same hard rules: never use pure white (#ffffff) or pure black (#000000); no dark mode; no neon, brutalism, dense data-heavy layouts, or stock corporate imagery. Do not mix fonts or colors across systems within one page, and do not carry a component (e.g. the work-card grid) from one system into a page that hasn't migrated without being asked.
+
+## Portfolio — Design Direction (Moodboard v3)
+
+Applies to `index.html` only, for now. Full written spec, including every component, elevation rule, and the collage dial: `repo-docs/DESIGN_new.md` — read it before making non-trivial changes to `index.html`. This section is a working summary, not the source of truth.
+
+**North star:** "Serious work, playful wrapper." Ivory paper, cocoa ink, candy-pink pops, hand-cut collage details (stickers, tape, torn edges, tilted pills). Product screens themselves stay straight and uncovered — the playfulness lives around them, never on them.
+
+### Typography
+- **Londrina Solid** (display): nav wordmark, stats, stickers. Never below 28px (except sticker text); never paragraphs.
+- **Londrina Sketch** (outline display): the giant footer name only.
+- **Fraunces** italic 400/500: the homepage hero card only. Not for pull quotes, captions, or headings elsewhere.
+- **Bricolage Grotesque** 400/500/700: headings and body text.
+- **JetBrains Mono** 400/500: labels, metadata, captions. Never headlines.
+- Banned: Playfair Display, Self Modern, Cormorant Garamond, Lora, DM Mono (those four belong to the retired 3a direction).
+
+### Color palette
+
+| Role | Token | Hex |
+|---|---|---|
+| Page ground | Ivory | `#FDFCEF` |
+| Surfaces (nav, cards, inputs) | Blush | `#FCF0F4` |
+| Hairlines | Linen | `#E7DECF` |
+| Ink / outlines / shadows / footer / nav | Cocoa | `#30272A` |
+| Secondary text | Cocoa Soft | `#5E5254` |
+| Primary CTA | Bubblegum | `#FF90D5` |
+| Display-only accent (big numbers, hero word) | Raspberry | `#ED4175` |
+| Small accent text / link hover | Raspberry Ink | `#B8245A` |
+| Focus ring / feature blocks | Periwinkle | `#7586FA` |
+| Tape / highlight / stickers | Butter | `#FCEA87` |
+| Hero card sheet only | Cream | `#FEFBEA` |
+
+Ratio: ~60% Ivory/Blush, 25% Cocoa, 15% pops. Text on any pop color is Cocoa, never Ivory (the one exception: the Cocoa sticker uses Ivory text). Raspberry only at display size — below ~28px use Raspberry Ink instead.
+
+### Depth & shapes
+Depth comes from a 1px Cocoa outline + hard offset shadow (`2px 2px 0 cocoa`, `3px 3px 0` on hover) — never blur, never a soft/inner shadow, never a gradient. Radii: 10/14/20/28/pill. Collage pieces rotate ±2–10°; product screens are never tilted, taped, or covered by a sticker.
+
+### Cards
+Same **No-New-Cards Rule** as the 3a system below: the card pattern is scoped to the work-card grid. Approved exceptions for this system specifically: the homepage hero card, stat-callout panels, the Insight panel, and journey-map cells. Anything else needs explicit sign-off — see the Card Audit Workflow under the 3a section (same workflow, applies to both systems).
+
+### Motion
+Small and tactile: hover lift 160ms `cubic-bezier(0.2, 0.8, 0.2, 1)`; stickers pop in once with a slight overshoot (420ms). `prefers-reduced-motion` turns all of it off.
+
 ## Portfolio — Design Direction (3a: Warm Editorial-Minimalist, pastel)
 
-When building or extending this portfolio, follow this direction. It is warm, restrained, calm, and human — avoid dark-mode, neon, brutalism, dense data-heavy layouts, and stock corporate imagery. **Never use pure white (#ffffff) or pure black (#000000).**
+Applies to `aboutme.html`, `work.html`, `swethafullportfolio.html`, and the case studies in `/Projects/` — not `index.html`, which has migrated to Moodboard v3 above. When building or extending any of these pages, follow this direction. It is warm, restrained, calm, and human — avoid dark-mode, neon, brutalism, dense data-heavy layouts, and stock corporate imagery. **Never use pure white (#ffffff) or pure black (#000000).**
 
 ### Layout & structure
 - Generous whitespace throughout; nothing cramped.
