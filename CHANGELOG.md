@@ -4,6 +4,19 @@ A running log of meaningful updates to the portfolio. Newest entries on top.
 
 ---
 
+## 2026-11-23 — FutureScope case study: promoted v2 to live
+
+**File:** `Projects/futurescope_Remix.html` · **Draft retired:** `Projects/futurescope_Remix_v2.html`
+
+- Promoted `futurescope_Remix_v2.html` wholesale into the live `futurescope_Remix.html`. Pre-checked all 8 `<img>` refs against `Futurescope_Assets/` (all resolving) and scanned for banned fonts (Cormorant Garamond / Lora / DM Mono found, but confirmed as the live sitewide DESIGN.md fonts rather than drift — proceeded).
+- v2 is a pure superset of v1: every existing line, image, and piece of copy is untouched; the diff is two net-new sections inserted before the footer.
+- **New: "The Gap FutureScope Fills"** — before/after comparison. Before: scattered illustrated mockups (NEST pension letter, GOV.UK state-pension page, a messy retirement spreadsheet) showing the fragmented tools people currently juggle. After: a clean 3-step hairline flow for the product itself (Lifestyle Quiz → Expert Consultation → Weekly Oracle) plus 4 checkmark summary bullets.
+- **New: "Impact"** — three stat blocks (4/4 participants said they'd use FutureScope; £950k, the retirement figure that surprised 3 of 4 participants; a P2 participant pull-quote), followed by an "If this were real" two-column next-steps section (Validate before building: Fake Door test, Wizard of Oz prototype, usability testing — vs. Build when validated: open banking integration, employer pension portal).
+
+**Rollback:** previous live content is recoverable at commit `6a817e1~1`.
+
+---
+
 ## 2026-11-22 — Moodboard v3 homepage draft: Selected Work + Expertise panel from Figma, scroll-reveal, footer rebuild, page loader
 
 **File:** `index-restructured.html` (draft; not committed/pushed) · **New:** `figma-work-assets/`, `footer-figma-assets/`
