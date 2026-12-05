@@ -80,7 +80,7 @@ section{padding:5.5rem 3rem;max-width:1180px;margin:0 auto}
 .flag{font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--plum);border:1px dashed var(--plum);border-radius:999px;padding:.22rem .65rem;display:inline-block;vertical-align:middle;white-space:nowrap}
 
 /* ══ FLOATING IMAGES (DESIGN.md Elevation — shadows only here) ══ */
-.float-img{border-radius:14px;overflow:hidden;box-shadow:0 12px 36px rgba(30,18,10,.14);border:1px solid var(--border);background:var(--card-base)}
+.float-img{border-radius:14px;overflow:hidden;border:1px solid var(--border);background:var(--card-base)}
 .float-img img{width:100%;height:auto;display:block}
 
 /* ══ HERO ══ */
@@ -230,6 +230,7 @@ section{padding:5.5rem 3rem;max-width:1180px;margin:0 auto}
 .feat-visual-label{font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);line-height:1.7}la
 @media(max-width:900px){
   .feature-row{grid-template-columns:auto 1fr;gap:1.5rem}
+  
   .feat-visual{grid-column:1 / -1;margin-top:1rem}
 }
 
@@ -482,7 +483,7 @@ section{padding:5.5rem 3rem;max-width:1180px;margin:0 auto}
     </div>
   </div>
 
-  <div class="float-img reveal reveal-delay-2" style="transform:rotate(-.4deg)">
+  <div class="float-img reveal reveal-delay-2">
     <img src="Futurescope_Assets/uk-retirement-barriers.png" alt="Six key barriers to retirement planning in the UK, visualization" loading="lazy" decoding="async" width="3600" height="1347">
   </div>
 </section>

@@ -176,6 +176,33 @@
         ],
         "createdAt": "2026-11-20T11:11:45.612Z",
         "reason": "Scrolling skill-name marquee is an explicit, spec'd component in repo-docs/DESIGN_new.md and Projects/prompts/homepage-build-prompt.md ('scrolling slowly... stops under prefers-reduced-motion'), which the page implements."
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "Projects/kretha_v2.html"
+        ],
+        "createdAt": "2026-12-05T14:15:16.955Z",
+        "reason": "DESIGN.md documents 0.7rem (11.2px) DM Mono as the system's deliberate hard floor for label text, not an unconsidered default; pre-existing, unrelated to this pass's divider cleanup"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "Projects/sip-scones.html"
+        ],
+        "createdAt": "2026-12-05T16:46:59.419Z",
+        "reason": "DESIGN.md documents 0.7rem (11.2px) DM Mono as the system's deliberate hard floor for label text (17 instances, same pattern already ignored on other case-study pages); pre-existing, unrelated to this session's shadow-removal edit"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "Projects/sip-scones.html"
+        ],
+        "createdAt": "2026-12-05T17:22:30.677Z",
+        "reason": "ledger-col cramped-padding finding is a confirmed false positive: .ledger-col+.ledger-col carries border-left + padding-left:3.25rem (52px) together, well above the 8-16px floor -- verified visually via headless-Chrome crop. Detector appears not to resolve the adjacent-sibling-combinator selector's padding, same root cause as the already-documented :first-child/:not(:last-child) resolution gap on this file's hairline-row pattern."
       }
     ]
   }

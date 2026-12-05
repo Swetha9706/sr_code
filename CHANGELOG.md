@@ -4,6 +4,20 @@ A running log of meaningful updates to the portfolio. Newest entries on top.
 
 ---
 
+## 2026-12-05 — Krētha v2 draft polish pass; floating-image rotation/shadow retired site-wide
+
+**File (draft):** `Projects/kretha_v2.html` · **Files (live):** `DESIGN.md`, `Projects/kretha.html`, `Projects/futurescope_Remix.html`, `Projects/sip-scones.html`
+
+- **`kretha_v2.html` (still a draft, not committed/pushed):**
+  - Removed every within-section hairline (20 CSS rules' `border-top`/`border-bottom`, plus one vertical triptych divider), keeping only the `.divider` lines that separate the page's major sections.
+  - Bolded the "What is Krētha?" process strip (Discover → Map → Decide → Design → Build with developers): dots grew from 24px plain-numeral circles to 2.6rem circles carrying the page's oversized italic Cormorant numeral motif, labels moved to the top of the system's documented size range, arrows switched to Ultraviolet. Fixed an off-center-numeral bug this introduced (Cormorant's oldstyle figures; added `lining-nums tabular-nums`).
+  - The discovery-effort line ("Over 20 workflows and more than 4 roles mapped during discovery") went through three iterations on request — highlighted with the page's existing pen-stroke device, given a count-up-on-reveal animation, then promoted to a full two-up stat block (`.ev-facts`/`.ev-fact`, matching the page's `$200B`/`3-actors` stats) once the highlighted sentence read too small — then had its Highlighter pen-stroke removed again to match the plain stat above it.
+- **`DESIGN.md`:** removed the documented floating-image rotation/shadow treatment (the ±2–3° tilt, the `box-shadow: 0 12px 36px rgba(30,18,10,.14)` "Floating image lift" token, the Flat-Paper Rule) at Swetha's request — nothing else in the system touched.
+- **Site-wide follow-through:** that treatment turned out to be a real, live convention, not just this draft — the identical shadow (and mostly the rotation) was still in `kretha.html`, `futurescope_Remix.html`, and `sip-scones.html`. Per Swetha's call, stripped it from all four files rather than leaving the docs and the live site out of sync.
+- **`sip-scones.html`:** fixed the two pre-existing cramped-padding findings the audit above surfaced — added padding to the `<video>`'s no-video-support fallback text (normal playback unaffected), and confirmed the `.ledger-col` finding as a detector false positive (its 52px `padding-left` was already well above the floor; the detector doesn't resolve the adjacent-sibling-combinator selector carrying it).
+
+---
+
 ## 2026-11-23 — FutureScope case study: promoted v2 to live
 
 **File:** `Projects/futurescope_Remix.html` · **Draft retired:** `Projects/futurescope_Remix_v2.html`

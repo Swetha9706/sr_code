@@ -202,7 +202,7 @@ h3.q-title{font-size:clamp(1.6rem,2.6vw,2rem);line-height:1.15}
 .screen{display:grid;grid-template-columns:auto 1fr;gap:2.5rem;align-items:start;margin-top:2.75rem}
 .screen-frame{margin:0;width:300px}
 .screen-frame img{width:100%;height:820px;object-fit:cover;object-position:top;display:block;
-  border-radius:14px;border:1px solid var(--border);box-shadow:0 12px 36px rgba(30,18,10,.14);transform:rotate(-1.5deg)}
+  border-radius:14px;border:1px solid var(--border)}
 .screen-open{display:inline-flex;align-items:center;gap:.5rem;font-family:'DM Mono',monospace;
   font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ultraviolet);margin-top:1rem}
 @media(prefers-reduced-motion:no-preference){.screen-open{transition:gap .25s var(--ease)}}
@@ -466,9 +466,7 @@ h3.q-title{font-size:clamp(1.6rem,2.6vw,2rem);line-height:1.15}
 .feature-text{font-family:'Lora',serif;font-size:1rem;line-height:1.8;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
 .chip{font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--plum);background:var(--paper);border:1px solid var(--border);border-radius:999px;padding:.4rem .9rem}
-/* floating-image treatment for screenshots (DESIGN.md Elevation) */
-.shot{border-radius:14px;overflow:hidden;box-shadow:0 12px 36px rgba(30,18,10,.14);background:var(--card-base);aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.5rem;transform:rotate(-1.5deg);border:1px solid var(--border)}
-.feature--flip .shot{transform:rotate(1.5deg)}
+.shot{border-radius:14px;overflow:hidden;background:var(--card-base);aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.5rem;border:1px solid var(--border)}
 .shot-label{font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;padding:0 1.5rem}
 @media(max-width:860px){.feature{grid-template-columns:1fr;gap:1.75rem}.feature--flip .feature-media{order:0}}
 

@@ -112,7 +112,7 @@ components:
 
 This is a warm, pastel, personality-forward system built on paper and ink. The page shell is deliberately quiet — a soft off-white ground, restrained type, generous air — so that the work itself supplies every loud moment. Rounded pill shapes, scrolling marquee strips, hand-drawn squiggles, and tactile color-swap cards give the whole thing a friendly, made-by-a-human feel rather than corporate polish. It should read like an editorial magazine that decided to relax and play.
 
-Color is the primary tool for depth and delight, not shadow. Surfaces sit flat on the paper; interest comes from tonal pastel layering, gently rotated floating images, and interaction that swaps a neutral card to a saturated accent. Ultraviolet is the one strong voice — it owns the chrome accents (eyebrows, marquees, CTAs, hover states) while the pastels stay reserved for the work cards. The result is calm at rest and warm on touch.
+Color is the primary tool for depth and delight, not shadow. Surfaces sit flat on the paper; interest comes from tonal pastel layering and interaction that swaps a neutral card to a saturated accent. Ultraviolet is the one strong voice — it owns the chrome accents (eyebrows, marquees, CTAs, hover states) while the pastels stay reserved for the work cards. The result is calm at rest and warm on touch.
 
 Explicitly rejected: dark mode, pure white (#ffffff) and pure black (#000000), neon, brutalism, dense data-heavy layouts, solid dark backgrounds anywhere, and heavy/bold type. Playfair Display is banned; Fraunces has crept into `aboutme.html` and is off-system. New card components outside the established work-card pattern are also off-system by default — see The No-New-Cards Rule under Components.
 
@@ -196,18 +196,14 @@ Centered, generous, and single-column at heart. The hero is centered and oversiz
 
 ## Elevation & Depth
 
-Depth comes from **color and layering, not shadow**. Surfaces are flat on the paper at rest. The one place shadows appear is under the floating, gently-rotated card images (`0 12px 36px rgba(30,18,10,.14)`), which lift the collage imagery off the card face — a soft, warm, low shadow, never a hard drop. Cards themselves never lift; their depth signal is the color swap on hover, not a shadow or translate.
+Depth comes from **color and layering, not shadow**. Surfaces are flat on the paper at rest. Cards themselves never lift; their depth signal is the color swap on hover, not a shadow or translate.
 
 ### Shadow Vocabulary (limited)
-- **Floating image lift** (`box-shadow: 0 12px 36px rgba(30,18,10,.14)`): Only for the rotated collage images inside work cards.
 - **Soft card rest** (`box-shadow: 0 8px 20px rgba(26,25,23,.08)`): Optional gentle ambient shadow for standalone tiles; keep barely-there.
-
-### Named Rules
-**The Flat-Paper Rule.** Surfaces are flat. If you reach for a shadow to create hierarchy, use color, tonal layering, or rotation instead. Shadows are reserved for lifting collage imagery, never for signalling interactivity.
 
 ## Shapes
 
-Soft and rounded throughout — no sharp edges. The radius scale is deliberate: pills (999px) for all buttons, nav CTAs, and tags; large 28px corners on work cards; 14px on floating images; 8px on small surfaces. Floating images are set at slight rotations (±2–3°) for a hand-placed collage feel. Accents stay to simple primitives — arcs, circles, squiggle underlines, a small flower — never complex illustration. Hairline 1px borders in Border color handle dividers and underlines.
+Soft and rounded throughout — no sharp edges. The radius scale is deliberate: pills (999px) for all buttons, nav CTAs, and tags; large 28px corners on work cards; 14px on floating images; 8px on small surfaces. Accents stay to simple primitives — arcs, circles, squiggle underlines, a small flower — never complex illustration. Hairline 1px borders in Border color handle dividers and underlines.
 
 ## Components
 
@@ -220,9 +216,8 @@ Soft and rounded throughout — no sharp edges. The radius scale is deliberate: 
 ### Cards / Containers
 - **Corner Style:** 28px (work cards); 14px (floating images).
 - **Background:** The case study's hero key visual at rest, full-bleed; the card's accent (Ultraviolet / Teal / Plum) is revealed underneath on hover.
-- **Depth Strategy:** Flat surface; only the inner floating images carry a soft shadow. See Elevation.
 - **Internal Padding:** 2.2rem sides, 1.8–2.2rem top/bottom; fixed height ~360px desktop / 300px mobile.
-- **Behavior:** At rest the card shows rotated collage imagery; on hover the imagery fades out and a Cormorant Garamond description + arrow fade in over the accent fill. A gentle `background .45s cubic-bezier(0.22,1,0.36,1)` carries the color swap.
+- **Behavior:** On hover, a Cormorant Garamond description and arrow fade in over the accent fill. A gentle `background .45s cubic-bezier(0.22,1,0.36,1)` carries the color swap.
 
 **The No-New-Cards Rule.** The card pattern (bordered/tinted container, 28px radius, internal padding, hover fill-swap) is scoped to the existing work-card grid only. Do not introduce card components anywhere else — new sections, page restructures, or AI-generated layout suggestions — unless explicitly requested for that specific instance. Default to whitespace, Border hairlines, or typographic hierarchy to group or separate content instead. Cards are an easy default that flattens this system's editorial, whitespace-driven feel into a generic dashboard look if used too freely.
 
@@ -248,7 +243,7 @@ Soft and rounded throughout — no sharp edges. The radius scale is deliberate: 
 - **Do** keep the page shell neutral (Paper) and let the work cards supply all the saturated color.
 - **Do** reserve Ultraviolet for chrome accents only, on ≤10% of any screen (The One Voice Rule).
 - **Do** use full pills (999px) for buttons/tags and 28px corners for cards; nothing sharp.
-- **Do** create depth with color, tonal layering, and slight rotation — not shadows (The Flat-Paper Rule).
+- **Do** create depth with color and tonal layering — not shadows.
 - **Do** set utility text in DM Mono uppercase with tracking, and headlines in Cormorant Garamond italic.
 - **Do** keep motion gentle and unhurried — `cubic-bezier(0.22,1,0.36,1)`, 0.2–0.65s, staggered reveals over scattered micro-interactions.
 

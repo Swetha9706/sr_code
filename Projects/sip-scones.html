@@ -183,7 +183,7 @@ section{padding:4rem 3rem;max-width:1180px;margin:0 auto}
 .revise-x code{font-family:'DM Mono',monospace;font-size:.95em;color:var(--accent)}
 .revise-media{flex:0 0 440px;margin:0}
 .revise-media img{width:100%;height:auto;display:block;border:1px solid var(--border);
-  border-radius:14px;box-shadow:0 12px 36px rgba(30,18,10,.14)}
+  border-radius:14px}
 
 @media(max-width:1040px){
   .revise{gap:2.5rem}
@@ -349,7 +349,9 @@ figcaption{font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.06em;
 .proto-step-l{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:1.15rem;
   line-height:1.3;letter-spacing:-.01em;color:var(--ink);margin:0;text-wrap:pretty}
 .proto-video{margin:0}
-.proto-video video{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 12px 36px rgba(30,18,10,.14);background:var(--card-base)}
+.proto-video video{width:100%;height:auto;display:block;border-radius:14px;background:var(--card-base)}
+/* no-video-support fallback text would otherwise sit flush against the card-base background */
+.proto-video video p{padding:1rem 1.25rem}
 .proto-cap{font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.06em;color:var(--muted);line-height:1.6;margin-top:1.1rem;max-width:62ch}
 @media(max-width:960px){
   .proto-split{grid-template-columns:1fr;gap:2.5rem}
